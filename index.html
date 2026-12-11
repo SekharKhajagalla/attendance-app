@@ -42,33 +42,47 @@
 <body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased selection:bg-yellow-300 selection:text-black">
 
     <!-- ===================================================================== -->
-    <!-- SCREEN 1: 3-BOX PERSONAL LOGIN & SKILL SETUP                          -->
+    <!-- SCREEN 1: TWO-TAB AUTH (LOG IN vs. NEW ACCOUNT)                       -->
     <!-- ===================================================================== -->
     <div id="loginScreen" class="max-w-lg mx-auto min-h-screen bg-white dark:bg-slate-900 shadow-2xl flex flex-col justify-between">
         <div>
             <!-- Top Branded Header -->
-            <div class="bg-slate-900 text-white px-5 pt-7 pb-7 rounded-b-3xl shadow-lg">
-                <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="bg-slate-900 text-white px-5 pt-7 pb-6 rounded-b-3xl shadow-lg">
+                <div class="flex items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-3">
                         <div class="w-11 h-11 rounded-2xl bg-yellow-400 text-slate-950 flex items-center justify-center font-extrabold shadow-inner">
                             <i data-lucide="calendar-check-2" class="w-6 h-6"></i>
                         </div>
                         <div>
                             <h1 class="text-lg font-extrabold tracking-tight leading-tight">Shift & OT Tracker</h1>
-                            <p class="text-[11px] text-slate-300">Personal Attendance Sheet</p>
+                            <p class="text-[11px] text-slate-300">Personal Attendance & OT Sheet</p>
                         </div>
                     </div>
-                    <!-- Live Cloud Status Pill -->
                     <span id="loginCloudBadge" class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800 text-emerald-300 border border-slate-700">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                         <span>Cloud Ready</span>
                     </span>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed">Sign in with your <strong>Full Name</strong> and <strong>6-Digit Employee ID</strong>. Each ID keeps its own private records synced to Supabase and cached offline on your phone.</p>
+
+                <!-- Two Auth Mode Tabs: Log In vs New Account -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-2xl border border-slate-700 mt-3">
+                    <button type="button" id="tabBtnLogin" onclick="switchAuthTab('login')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-yellow-400 text-slate-950 shadow-xs transition btn-tap">
+                        Log In
+                    </button>
+                    <button type="button" id="tabBtnSignup" onclick="switchAuthTab('signup')"
+                        class="py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white transition btn-tap">
+                        New Account
+                    </button>
+                </div>
             </div>
 
-            <!-- 3-Box Login Form -->
-            <form id="loginForm" onsubmit="handleLogin(event)" class="p-5 space-y-4">
+            <!-- Auth Form (Adapts between Log In [2 boxes] and New Account [3 boxes]) -->
+            <form id="loginForm" onsubmit="handleAuthSubmit(event)" class="p-5 space-y-4">
+                <div id="authModeSubtitle" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    Existing employee? Enter your <strong>Full Name</strong> and <strong>6-Digit ID</strong> to open your sheet.
+                </div>
+
                 <!-- Box 1: Full Name (Username) -->
                 <div>
                     <label for="loginName" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">1. Employee Full Name (Username)</label>
@@ -95,26 +109,28 @@
                         </button>
                     </div>
                     <p id="loginIdError" class="hidden text-[11px] font-bold text-red-600 mt-1">Please enter an exact 6-digit numeric ID (e.g., 400814).</p>
-                    <p id="loginNameMismatchError" class="hidden text-[11px] font-bold text-red-600 mt-1"></p>
+                    <p id="loginAuthError" class="hidden text-[11px] font-bold text-red-600 mt-1"></p>
                 </div>
 
-                <!-- Box 3: Skill Type Dropdown (4 Options) -->
-                <div>
-                    <label for="loginSkillType" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">3. Skill Type</label>
-                    <div class="relative">
-                        <i data-lucide="award" class="w-4 h-4 text-amber-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <select id="loginSkillType" onchange="updateLoginRateBadge()"
-                            class="w-full pl-10 pr-9 py-3 rounded-xl bg-yellow-50/80 dark:bg-slate-800 border-2 border-yellow-400 text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 appearance-none">
-                            <option value="unskilled">Unskilled</option>
-                            <option value="semi_skilled">Semi Skilled</option>
-                            <option value="skilled">Skilled</option>
-                            <option value="high_skilled" selected>High Skilled</option>
-                        </select>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-600 dark:text-slate-300 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <!-- Box 3: Skill Type Dropdown (Shown ONLY in New Account tab) -->
+                <div id="signupSkillBox" class="hidden space-y-2.5">
+                    <div>
+                        <label for="loginSkillType" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">3. Select Initial Skill Type</label>
+                        <div class="relative">
+                            <i data-lucide="award" class="w-4 h-4 text-amber-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <select id="loginSkillType" onchange="updateLoginRateBadge()"
+                                class="w-full pl-10 pr-9 py-3 rounded-xl bg-yellow-50/80 dark:bg-slate-800 border-2 border-yellow-400 text-sm font-extrabold text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-yellow-500 appearance-none">
+                                <option value="unskilled">Unskilled</option>
+                                <option value="semi_skilled">Semi Skilled</option>
+                                <option value="skilled">Skilled</option>
+                                <option value="high_skilled" selected>High Skilled</option>
+                            </select>
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-600 dark:text-slate-300 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
                     </div>
 
                     <!-- Live Rate Preview Box: ((Monthly Basic / 26) / 8) * 2 -->
-                    <div id="loginSkillPreview" class="mt-2.5 p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-1 text-xs">
+                    <div id="loginSkillPreview" class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 space-y-1 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 dark:text-slate-300 font-semibold">Monthly Basic Salary:</span>
                             <strong id="previewBasicVal" class="text-slate-900 dark:text-white font-extrabold">₹23,244</strong>
@@ -130,7 +146,7 @@
                 </div>
 
                 <button type="submit" id="loginSubmitBtn" class="w-full flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-sm py-3.5 px-5 rounded-2xl border-2 border-slate-950 shadow-lg shadow-yellow-500/20 transition btn-tap">
-                    <span>Open My Sheet</span>
+                    <span id="loginSubmitText">Log In to My Sheet</span>
                     <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
                 </button>
             </form>
@@ -139,7 +155,7 @@
             <div id="savedAccountsSection" class="hidden px-5 pb-4">
                 <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
                     <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
-                        <i data-lucide="users" class="w-3.5 h-3.5"></i> Saved Profiles on This Phone
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i> Saved Profiles on This Phone (Tap to Fill)
                     </p>
                     <div id="savedAccountsList" class="flex flex-wrap gap-2"></div>
                 </div>
@@ -147,7 +163,7 @@
         </div>
 
         <div class="px-5 py-3 text-center text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <span>Supabase Cloud + Local Fallback</span>
+            <span>Supabase Cloud + Offline Ready</span>
             <button type="button" onclick="openHostInfoModal()" class="text-blue-600 dark:text-blue-400 font-bold hover:underline">Install on Android</button>
         </div>
     </div>
@@ -385,33 +401,30 @@
                 <!-- 1-Tap Company Punch Presets (Adapts AM/PM to Day or Night Shift) -->
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Tap Company Punch Case (Basic 9:00–5:45):</span>
-                        <span id="presetShiftIndicator" class="text-[10px] font-extrabold text-blue-600 dark:text-blue-400">Day AM/PM</span>
+                        <label class="text-[11px] font-bold text-slate-700 dark:text-slate-300">Quick Company Punch Cases</label>
+                        <span id="presetShiftIndicator" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-yellow-100 text-amber-800">Day AM/PM</span>
                     </div>
-                    <div id="punchPresetsGrid" class="grid grid-cols-1 gap-1.5">
-                        <!-- Dynamically rendered for Day or Night shift -->
+                    <div id="punchPresetsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <!-- Presets dynamically populated -->
                     </div>
                 </div>
 
-                <!-- Custom In/Out Punch Time & Direct OT Hours -->
-                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2.5">
-                    <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Or Custom Punch Times / Direct OT Hours:</div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <label for="entryInTime" class="block text-[10px] font-bold text-slate-500 mb-1">In Punch</label>
-                            <input type="time" id="entryInTime" onchange="calculateOTFromCustomPunch()"
-                                class="w-full px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label for="entryOutTime" class="block text-[10px] font-bold text-slate-500 mb-1">Out Punch</label>
-                            <input type="time" id="entryOutTime" onchange="calculateOTFromCustomPunch()"
-                                class="w-full px-2 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
-                        </div>
-                        <div>
-                            <label for="entryOT" class="block text-[10px] font-bold text-amber-700 dark:text-amber-400 mb-1">OT (Decimal)</label>
-                            <input type="number" id="entryOT" step="0.5" min="0" max="24" value="0" required oninput="recalculateOTPreview()"
-                                class="w-full px-2.5 py-2 rounded-lg bg-white dark:bg-slate-900 border-2 border-amber-400 text-xs font-extrabold">
-                        </div>
+                <!-- Custom Punch In / Punch Out & OT Hours -->
+                <div class="grid grid-cols-3 gap-2 pt-1">
+                    <div>
+                        <label for="entryInTime" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Punch In</label>
+                        <input type="time" id="entryInTime" onchange="calculateOTFromCustomPunch()"
+                            class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="entryOutTime" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">Punch Out</label>
+                        <input type="time" id="entryOutTime" onchange="calculateOTFromCustomPunch()"
+                            class="w-full px-2 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label for="entryOT" class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">OT (Hours)</label>
+                        <input type="number" id="entryOT" step="0.5" min="0" max="24" value="0" required oninput="recalculateOTPreview()"
+                            class="w-full px-2.5 py-2 rounded-xl bg-yellow-50 dark:bg-slate-800 border-2 border-yellow-400 text-xs font-extrabold text-amber-800 dark:text-amber-300">
                     </div>
                 </div>
 
@@ -442,66 +455,80 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 2: SALARY & SKILL SETTINGS ( ((Basic / 26) / 8) * 2 )           -->
+    <!-- MODAL 2: TWO-MODE SETTINGS (USER TAB vs. PASSWORD-LOCKED ADMIN TAB)   -->
     <!-- ===================================================================== -->
     <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 overflow-hidden animate-slide-up">
-            <div class="flex items-center justify-between px-5 py-4 bg-slate-900 text-white">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sliders" class="w-4 h-4 text-yellow-400"></i>
-                    <h2 class="text-base font-bold">Salary & Skill Settings</h2>
+            <!-- Header + Mode Switcher -->
+            <div class="bg-slate-900 text-white px-5 pt-4 pb-3">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-yellow-400"></i>
+                        <h2 class="text-base font-bold">Settings & Promotions</h2>
+                    </div>
+                    <button onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-300">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
                 </div>
-                <button onclick="closeSettingsModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-300">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-800 p-1 rounded-xl border border-slate-700">
+                    <button type="button" id="settingsTabUserBtn" onclick="switchSettingsTab('user')"
+                        class="py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 bg-yellow-400 text-slate-950 transition btn-tap">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        <span>User Profile</span>
+                    </button>
+                    <button type="button" id="settingsTabAdminBtn" onclick="switchSettingsTab('admin')"
+                        class="py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white transition btn-tap">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>Admin Control</span>
+                    </button>
+                </div>
             </div>
 
-            <form onsubmit="saveSettings(event)" class="p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-                <!-- Select Skill Type to Edit -->
-                <div>
-                    <label for="settingsSkillSelect" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Select Skill Type to Configure</label>
-                    <select id="settingsSkillSelect" onchange="onSettingsSkillChange()"
-                        class="w-full px-3.5 py-3 rounded-xl bg-yellow-50/80 dark:bg-slate-800 border-2 border-yellow-400 text-sm font-extrabold text-slate-900 dark:text-white">
-                        <option value="unskilled">Unskilled</option>
-                        <option value="semi_skilled">Semi Skilled</option>
-                        <option value="skilled">Skilled</option>
-                        <option value="high_skilled">High Skilled</option>
-                    </select>
+            <!-- =============================================================== -->
+            <!-- TAB A: USER SETTINGS (PROMOTION SELF-UPDATE & BACKUPS)          -->
+            <!-- =============================================================== -->
+            <div id="settingsUserPane" class="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                    <div>
+                        <span class="text-slate-400 font-semibold block">Logged-in Employee</span>
+                        <strong id="userSettingsNameId" class="text-sm font-extrabold text-slate-900 dark:text-white">K. Sekhar (400814)</strong>
+                    </div>
+                    <span id="userSettingsCurrentBadge" class="px-2.5 py-1 rounded-lg bg-yellow-300 text-slate-950 font-extrabold text-[11px]">High Skilled</span>
                 </div>
 
-                <!-- Edit Monthly Basic Salary & Auto-Calculated OT Rate -->
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span id="settingsSelectedSkillBadge" class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-yellow-400 text-slate-950">High Skilled</span>
-                        <span class="text-[10px] font-bold text-slate-400">Formula: ((Basic ÷ 26) ÷ 8) × 2</span>
+                <!-- Self Promotion / Skill Update -->
+                <div class="p-3.5 rounded-2xl bg-yellow-50/70 dark:bg-slate-800/80 border-2 border-yellow-400 space-y-3">
+                    <div>
+                        <label for="userSelfSkillSelect" class="block text-xs font-extrabold text-slate-900 dark:text-white mb-1">
+                            My Skill Type (Update if Promoted)
+                        </label>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">
+                            If you were promoted (e.g., Unskilled → Semi Skilled), select your new skill tier below. Basic salary rates are managed by Admin.
+                        </p>
+                        <select id="userSelfSkillSelect" onchange="previewUserSelfSkill()"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-extrabold text-slate-900 dark:text-white">
+                            <option value="unskilled">Unskilled</option>
+                            <option value="semi_skilled">Semi Skilled</option>
+                            <option value="skilled">Skilled</option>
+                            <option value="high_skilled">High Skilled</option>
+                        </select>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label for="settingSkillMonthlyBasic" class="block text-xs font-bold text-blue-700 dark:text-blue-400 mb-1">Monthly Basic (₹)</label>
-                            <input type="number" id="settingSkillMonthlyBasic" min="0" step="any" required oninput="onSettingsBasicInput()"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-blue-400 text-sm font-extrabold">
-                        </div>
-                        <div>
-                            <label for="settingSkillOtRate" class="block text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">1-Hour OT Rate (₹/hr)</label>
-                            <input type="number" id="settingSkillOtRate" min="0" step="0.01" required oninput="onSettingsManualOtInput()"
-                                class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm font-extrabold">
-                        </div>
+                    <div id="userSelfRateReadout" class="flex items-center justify-between text-xs px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <span class="font-semibold text-slate-600 dark:text-slate-300">Applicable Basic & OT:</span>
+                        <strong id="userSelfRateText" class="text-emerald-700 dark:text-emerald-400 font-extrabold">₹23,244 • ₹223.50/hr</strong>
                     </div>
-                </div>
 
-                <!-- Overview of All 4 Skill Tiers -->
-                <div class="rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                    <div class="bg-slate-100 dark:bg-slate-800 px-3 py-1.5 text-[11px] font-extrabold text-slate-600 dark:text-slate-300">
-                        All 4 Skill Rates Overview (Tap any row to edit)
-                    </div>
-                    <div id="allSkillsOverviewList" class="divide-y divide-slate-200 dark:divide-slate-700 text-xs"></div>
+                    <button type="button" onclick="saveUserSelfSkill()" class="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs py-3 rounded-xl border-2 border-slate-950 shadow-xs transition btn-tap">
+                        Update My Skill Type
+                    </button>
                 </div>
 
                 <!-- Offline Phone Backup & Restore -->
                 <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
                     <p class="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                        <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-blue-500"></i> Local Backup & Restore
+                        <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-blue-500"></i> Local Phone Backup & Restore
                     </p>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="downloadJsonBackup()" class="px-3 py-2 rounded-lg bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold transition btn-tap">
@@ -513,49 +540,101 @@
                         </label>
                     </div>
                 </div>
+            </div>
 
-                <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-sm py-3.5 rounded-xl border-2 border-slate-950 shadow-md transition btn-tap">
-                    Update & Recalculate All
-                </button>
-            </form>
+            <!-- =============================================================== -->
+            <!-- TAB B: ADMIN SETTINGS (LOCKED BY ADMIN SECURITY KEY)            -->
+            <!-- =============================================================== -->
+            <div id="settingsAdminPane" class="hidden p-5 space-y-4 max-h-[82vh] overflow-y-auto">
+                <!-- Lock Screen inside Admin Tab -->
+                <div id="adminLockBox" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 space-y-3 text-center">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-900 text-yellow-400 flex items-center justify-center mx-auto">
+                        <i data-lucide="shield-alert" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Admin Security Key Required</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                            Only authorized admins can edit skill salaries, salary hikes, or promote employee accounts.
+                        </p>
+                    </div>
+                    <div class="max-w-xs mx-auto space-y-2">
+                        <input type="password" id="adminKeyInput" placeholder="Enter Admin Security Key"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();unlockAdminPanel();}"
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-600 text-center text-sm font-extrabold tracking-widest focus:outline-none focus:border-yellow-400">
+                        <p id="adminKeyError" class="hidden text-[11px] font-bold text-red-600">Incorrect Admin Security Key.</p>
+                        <button type="button" onclick="unlockAdminPanel()" class="w-full bg-slate-900 hover:bg-slate-800 text-yellow-400 font-extrabold text-xs py-3 rounded-xl transition btn-tap">
+                            Unlock Admin Panel
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Unlocked Admin Controls -->
+                <div id="adminUnlockedContent" class="hidden space-y-4">
+                    <!-- Section 1: Global Salary Hike Editor -->
+                    <form onsubmit="saveAdminGlobalSalaries(event)" class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 dark:text-blue-400">1. Global Skill Salaries & Hikes</span>
+                            <span class="text-[10px] font-bold text-slate-400">((Basic÷26)÷8)×2</span>
+                        </div>
+
+                        <div id="adminSalaryRows" class="space-y-2">
+                            <!-- 4 Skill Tier Salary Inputs rendered dynamically -->
+                        </div>
+
+                        <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs py-3 rounded-xl border-2 border-slate-950 shadow-xs transition btn-tap">
+                            Save Global Salary Rates for All Users
+                        </button>
+                    </form>
+
+                    <!-- Section 2: Registered Users & Direct Promotions -->
+                    <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">2. Registered Users & Promotions</span>
+                            <button type="button" onclick="loadAdminUsersList()" class="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline">Refresh List</button>
+                        </div>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                            Change any employee's Skill Type below when promoted—their account updates immediately on Supabase.
+                        </p>
+                        <div id="adminUsersListContainer" class="divide-y divide-slate-200 dark:divide-slate-700 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 overflow-hidden text-xs">
+                            <div class="p-3 text-center text-slate-400">Loading registered employees...</div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Change Admin Security Key -->
+                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+                        <label for="newAdminKeyInput" class="block text-xs font-bold text-slate-700 dark:text-slate-300">3. Change Admin Security Key</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="newAdminKeyInput" placeholder="New Admin Password / PIN"
+                                class="flex-1 px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold">
+                            <button type="button" onclick="updateAdminSecurityKey()" class="px-3.5 py-2 rounded-lg bg-slate-900 text-yellow-400 text-xs font-extrabold transition btn-tap">
+                                Update Key
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MODAL 3: INSTALL ON ANDROID & SUPABASE CONNECTION INFO                -->
+    <!-- MODAL 3: INSTALL ON ANDROID / HOSTING GUIDE MODAL                     -->
     <!-- ===================================================================== -->
     <div id="hostInfoModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border-t sm:border border-slate-200 dark:border-slate-800 overflow-hidden animate-slide-up">
-            <div class="flex items-center justify-between px-5 py-4 bg-slate-900 text-white">
+            <div class="flex items-center justify-between px-5 py-3.5 bg-slate-900 text-white">
                 <div class="flex items-center gap-2">
-                    <i data-lucide="smartphone" class="w-5 h-5 text-yellow-400"></i>
-                    <h2 class="text-base font-bold">Android App & Cloud Sync</h2>
+                    <i data-lucide="smartphone" class="w-4 h-4 text-yellow-400"></i>
+                    <h2 class="text-base font-bold">Install on Android Home Screen</h2>
                 </div>
                 <button onclick="closeHostInfoModal()" class="p-1.5 rounded-full hover:bg-slate-800 text-slate-300">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div class="p-5 space-y-4 text-xs text-slate-700 dark:text-slate-300 max-h-[82vh] overflow-y-auto">
-                <div class="bg-emerald-50/80 dark:bg-emerald-950/30 p-3.5 rounded-2xl border border-emerald-300 dark:border-emerald-800 space-y-1.5">
-                    <h3 class="text-sm font-extrabold text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
-                        <i data-lucide="database" class="w-4 h-4"></i> Connected to Supabase Cloud
-                    </h3>
-                    <p>Project: <code class="font-bold">fkxnqljmtpboudycmsxw.supabase.co</code></p>
-                    <p>Your profile (<code>app_users</code>) and daily entries (<code>attendance_logs</code>) automatically sync to your Supabase tables whenever online, and stay cached on your phone when offline.</p>
-                </div>
-
-                <div class="bg-yellow-50/70 dark:bg-slate-800/80 p-3.5 rounded-2xl border border-yellow-300 dark:border-slate-700 space-y-2">
-                    <h3 class="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <i data-lucide="download" class="w-4 h-4 text-amber-600"></i> Install on Your Android Phone
-                    </h3>
-                    <ol class="list-decimal pl-4 space-y-1 font-medium">
-                        <li>Host this single HTML file free on <strong>GitHub Pages</strong> or <strong>Cloudflare Pages</strong> (or open it in Chrome).</li>
-                        <li>Tap the <strong>3 dots (⋮)</strong> in Chrome's top-right corner.</li>
-                        <li>Tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong> to create a launcher icon on your phone.</li>
-                    </ol>
-                </div>
-
-                <button onclick="closeHostInfoModal()" class="w-full bg-slate-900 dark:bg-yellow-400 text-white dark:text-slate-950 font-extrabold text-sm py-3 rounded-xl transition btn-tap">
+            <div class="p-5 space-y-3 text-xs text-slate-700 dark:text-slate-300">
+                <p><strong>1. Open in Chrome:</strong> Open your hosted link (<code class="text-blue-600 dark:text-blue-400">https://sekharkhajagalla.github.io/attendance-app/</code>) in Google Chrome on Android.</p>
+                <p><strong>2. Add to Home Screen:</strong> Tap the <strong>three dots (⋮)</strong> in the top-right corner → <strong>Add to Home screen</strong> → <strong>Install</strong>.</p>
+                <p><strong>3. Simultaneous Web & Mobile Sync:</strong> Log in with the same Full Name + 6-Digit Employee ID on any phone or laptop to sync your records via Supabase automatically.</p>
+                <button type="button" onclick="closeHostInfoModal()" class="w-full mt-2 bg-yellow-400 text-slate-950 font-extrabold py-3 rounded-xl border-2 border-slate-950 transition btn-tap">
                     Got It
                 </button>
             </div>
@@ -574,24 +653,51 @@
 
     <script>
         // =========================================================================
-        // SUPABASE CONFIGURATION (PRE-WIRED TO YOUR PROJECT)
+        // SUPABASE CLOUD CONNECTION CONFIG
         // =========================================================================
         const SUPABASE_URL = 'https://fkxnqljmtpboudycmsxw.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_Nuhi8rkdoT72d-gRJbiG1Q_Yq_vV6V0';
-
+        const SUPABASE_ANON_KEY = 'sb_publishable_Nuhi8rkdoT72d-gRJbiG1Q_Yq_vV6V0';
         const SUPABASE_HEADERS = {
-            'apikey': SUPABASE_KEY,
-            'Authorization': `Bearer ${SUPABASE_KEY}`,
-            'Content-Type': 'application/json',
-            'Prefer': 'return=representation'
+            'apikey': SUPABASE_ANON_KEY,
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json'
         };
 
         // =========================================================================
-        // STORAGE KEYS & DEFAULT SKILL RATES: ((Basic / 26) / 8) * 2
+        // CALENDAR CONSTANTS & COMPANY PUNCH PRESETS
         // =========================================================================
-        const STORAGE_ACTIVE_SESSION = 'att_active_session_v3';
-        const STORAGE_SAVED_ACCOUNTS = 'att_saved_accounts_v3';
+        const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+        const SHIFT_PRESETS = {
+            Day: [
+                { label: '7:00 AM → 7:05 PM', inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { label: '7:00 AM → 7:35 PM', inTime: '07:00', outTime: '19:35', ot: 4.0 },
+                { label: '9:00 AM → 7:00 PM', inTime: '09:00', outTime: '19:00', ot: 1.0 },
+                { label: '9:00 AM → 7:05 PM', inTime: '09:00', outTime: '19:05', ot: 1.5 },
+                { label: '9:00 AM → 5:45 PM', inTime: '09:00', outTime: '17:45', ot: 0.0 }
+            ],
+            Night: [
+                { label: '7:00 PM → 7:05 AM', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { label: '7:00 PM → 7:35 AM', inTime: '19:00', outTime: '07:35', ot: 4.0 },
+                { label: '9:00 PM → 7:00 AM', inTime: '21:00', outTime: '07:00', ot: 1.0 },
+                { label: '9:00 PM → 7:05 AM', inTime: '21:00', outTime: '07:05', ot: 1.5 },
+                { label: '9:00 PM → 5:45 AM', inTime: '21:00', outTime: '05:45', ot: 0.0 }
+            ],
+            Off: [
+                { label: 'Weekly Off / Leave', inTime: '', outTime: '', ot: 0.0 }
+            ]
+        };
+
+        // =========================================================================
+        // STORAGE KEYS, GLOBAL RATES & ADMIN SECURITY KEY
+        // =========================================================================
+        const STORAGE_ACTIVE_SESSION = 'att_active_session_v4';
+        const STORAGE_SAVED_ACCOUNTS = 'att_saved_accounts_v4';
+        const STORAGE_GLOBAL_CONFIG = 'att_global_config_v4';
         const USER_DATA_PREFIX = 'att_user_'; // Partitioned strictly as att_user_<6digitID>
+        const DEFAULT_ADMIN_KEY = '400814';
 
         const SKILL_LABELS = {
             unskilled: 'Unskilled',
@@ -613,37 +719,19 @@
             high_skilled: { monthlyBasic: 23244, otRate: computeAutoOtRate(23244) }  // ₹223.50/hr
         };
 
-        const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-        // Company Punch Presets (Basic window: 9:00–5:45 with :05 / :35 grace slabs)
-        const SHIFT_PRESETS = {
-            Day: [
-                { label: '07:00 AM → 07:05 PM', inTime: '07:00', outTime: '19:05', ot: 3.5 },
-                { label: '07:00 AM → 07:35 PM', inTime: '07:00', outTime: '19:35', ot: 4.0 },
-                { label: '09:00 AM → 07:00 PM', inTime: '09:00', outTime: '19:00', ot: 1.0 },
-                { label: '09:00 AM → 07:05 PM', inTime: '09:00', outTime: '19:05', ot: 1.5 },
-                { label: '09:00 AM → 05:45 PM', inTime: '09:00', outTime: '17:45', ot: 0.0 }
-            ],
-            Night: [
-                { label: '07:00 PM → 07:05 AM', inTime: '19:00', outTime: '07:05', ot: 3.5 },
-                { label: '07:00 PM → 07:35 AM', inTime: '19:00', outTime: '07:35', ot: 4.0 },
-                { label: '09:00 PM → 07:00 AM', inTime: '21:00', outTime: '07:00', ot: 1.0 },
-                { label: '09:00 PM → 07:05 AM', inTime: '21:00', outTime: '07:05', ot: 1.5 },
-                { label: '09:00 PM → 05:45 AM', inTime: '21:00', outTime: '05:45', ot: 0.0 }
-            ],
-            Off: [
-                { label: 'Off / Leave (No OT)', inTime: '', outTime: '', ot: 0.0 }
-            ]
-        };
-
         let currentUser = null; // { empId: '400814', name: 'K. Sekhar', skillType: 'high_skilled' }
+        let authMode = 'login'; // 'login' | 'signup'
+        let isAdminUnlocked = false;
+        let globalConfig = {
+            adminKey: DEFAULT_ADMIN_KEY,
+            skillRates: JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES))
+        };
         let userData = {
+            fullName: '',
+            skillType: 'high_skilled',
             skillRates: JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES)),
             entries: []
         };
-        let draftSkillRates = JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES));
         let activeSmartSuggestion = null; // { ot, inTime, outTime }
 
         let selectedYear = new Date().getFullYear();
@@ -660,6 +748,9 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            loadLocalGlobalConfig();
+            fetchCloudGlobalConfig().catch(() => {});
+
             try {
                 const sessionRaw = localStorage.getItem(STORAGE_ACTIVE_SESSION);
                 if (sessionRaw) {
@@ -693,6 +784,78 @@
                 const blob = new Blob([swCode], { type: 'application/javascript' });
                 navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(() => {});
             }
+        }
+
+        // =========================================================================
+        // GLOBAL CONFIG (RATES & ADMIN KEY) IN LOCALSTORAGE + SUPABASE app_config
+        // =========================================================================
+        function loadLocalGlobalConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE_GLOBAL_CONFIG);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    globalConfig = {
+                        adminKey: parsed.adminKey || DEFAULT_ADMIN_KEY,
+                        skillRates: {
+                            unskilled:    { ...DEFAULT_SKILL_RATES.unskilled,    ...(parsed.skillRates?.unskilled || {}) },
+                            semi_skilled: { ...DEFAULT_SKILL_RATES.semi_skilled, ...(parsed.skillRates?.semi_skilled || {}) },
+                            skilled:      { ...DEFAULT_SKILL_RATES.skilled,      ...(parsed.skillRates?.skilled || {}) },
+                            high_skilled: { ...DEFAULT_SKILL_RATES.high_skilled, ...(parsed.skillRates?.high_skilled || {}) }
+                        }
+                    };
+                }
+            } catch (e) {}
+        }
+
+        function saveLocalGlobalConfig() {
+            localStorage.setItem(STORAGE_GLOBAL_CONFIG, JSON.stringify(globalConfig));
+        }
+
+        async function fetchCloudGlobalConfig() {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/app_config?id=eq.global_rates&select=*`, {
+                method: 'GET',
+                headers: SUPABASE_HEADERS
+            });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            if (rows.length > 0 && rows[0].skill_rates) {
+                globalConfig = {
+                    adminKey: rows[0].admin_key || globalConfig.adminKey || DEFAULT_ADMIN_KEY,
+                    skillRates: {
+                        unskilled:    { ...DEFAULT_SKILL_RATES.unskilled,    ...(rows[0].skill_rates.unskilled || {}) },
+                        semi_skilled: { ...DEFAULT_SKILL_RATES.semi_skilled, ...(rows[0].skill_rates.semi_skilled || {}) },
+                        skilled:      { ...DEFAULT_SKILL_RATES.skilled,      ...(rows[0].skill_rates.skilled || {}) },
+                        high_skilled: { ...DEFAULT_SKILL_RATES.high_skilled, ...(rows[0].skill_rates.high_skilled || {}) }
+                    }
+                };
+                saveLocalGlobalConfig();
+                if (currentUser) {
+                    userData.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
+                    saveUserPartitionLocal();
+                    renderDashboard();
+                } else {
+                    updateLoginRateBadge();
+                }
+            }
+            return globalConfig;
+        }
+
+        async function upsertCloudGlobalConfig() {
+            const payload = {
+                id: 'global_rates',
+                admin_key: globalConfig.adminKey,
+                skill_rates: globalConfig.skillRates
+            };
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/app_config?on_conflict=id`, {
+                method: 'POST',
+                headers: {
+                    ...SUPABASE_HEADERS,
+                    'Prefer': 'resolution=merge-duplicates,return=representation'
+                },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('Cloud global config save failed');
+            return await res.json();
         }
 
         // =========================================================================
@@ -742,7 +905,7 @@
             userData = {
                 fullName: '',
                 skillType: 'high_skilled',
-                skillRates: JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES)),
+                skillRates: JSON.parse(JSON.stringify(globalConfig.skillRates)),
                 entries: []
             };
             return false;
@@ -836,7 +999,23 @@
         async function syncUserFromSupabase(empId, fullName, skillType, silent = false) {
             setSyncBadgeState('syncing');
             try {
-                // 1. Push any local-only unsynced rows up to Supabase first
+                // 0. Pull latest global salary rates & admin key from Supabase
+                await fetchCloudGlobalConfig().catch(() => {});
+                userData.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
+
+                // 1. Check if Admin promoted this user's skill_type on Supabase
+                const existingCloudUser = await fetchCloudUserProfile(empId);
+                let effectiveSkill = skillType;
+                if (existingCloudUser && existingCloudUser.skill_type) {
+                    effectiveSkill = existingCloudUser.skill_type;
+                    if (currentUser && currentUser.skillType !== effectiveSkill) {
+                        currentUser.skillType = effectiveSkill;
+                        localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
+                        upsertSavedAccount(currentUser);
+                    }
+                }
+
+                // 2. Push any local-only unsynced rows up to Supabase first
                 for (let i = 0; i < userData.entries.length; i++) {
                     const ent = userData.entries[i];
                     if (!isUUID(ent.id)) {
@@ -847,10 +1026,10 @@
                     }
                 }
 
-                // 2. Ensure user profile is saved/updated in Supabase
-                await upsertCloudUserProfile({ empId, name: fullName, skillType }, userData.skillRates);
+                // 3. Ensure user profile is saved/updated in Supabase
+                await upsertCloudUserProfile({ empId, name: fullName, skillType: effectiveSkill }, userData.skillRates);
 
-                // 3. Pull authoritative logs from Supabase
+                // 4. Pull authoritative logs from Supabase
                 const cloudLogs = await fetchCloudAttendanceLogs(empId);
                 if (Array.isArray(cloudLogs)) {
                     userData.entries = cloudLogs.map(row => ({
@@ -889,7 +1068,10 @@
             };
             const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs`, {
                 method: 'POST',
-                headers: SUPABASE_HEADERS,
+                headers: {
+                    ...SUPABASE_HEADERS,
+                    'Prefer': 'return=representation'
+                },
                 body: JSON.stringify(payload)
             });
             if (!res.ok) throw new Error('Insert cloud log failed');
@@ -931,16 +1113,41 @@
         }
 
         // =========================================================================
-        // SCREEN 1: 3-BOX LOGIN & PROFILE VERIFICATION
+        // SCREEN 1: TWO-TAB AUTH (LOG IN vs. NEW ACCOUNT)
         // =========================================================================
+        function switchAuthTab(mode) {
+            authMode = mode;
+            const loginBtn = document.getElementById('tabBtnLogin');
+            const signupBtn = document.getElementById('tabBtnSignup');
+            const skillBox = document.getElementById('signupSkillBox');
+            const subtitle = document.getElementById('authModeSubtitle');
+            const submitText = document.getElementById('loginSubmitText');
+
+            document.getElementById('loginIdError').classList.add('hidden');
+            document.getElementById('loginAuthError').classList.add('hidden');
+
+            if (mode === 'login') {
+                loginBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-yellow-400 text-slate-950 shadow-xs transition btn-tap';
+                signupBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white transition btn-tap';
+                skillBox.classList.add('hidden');
+                subtitle.innerHTML = 'Existing employee? Enter your <strong>Full Name</strong> and <strong>6-Digit ID</strong> to open your sheet.';
+                submitText.textContent = 'Log In to My Sheet';
+            } else {
+                signupBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide bg-yellow-400 text-slate-950 shadow-xs transition btn-tap';
+                loginBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-300 hover:text-white transition btn-tap';
+                skillBox.classList.remove('hidden');
+                subtitle.innerHTML = 'First time here? Create your personal profile with your <strong>6-Digit ID</strong> and <strong>Initial Skill Type</strong>.';
+                submitText.textContent = 'Create Account & Open';
+                updateLoginRateBadge();
+            }
+        }
+
         function showLoginScreen() {
             document.getElementById('loginScreen').classList.remove('hidden');
             document.getElementById('appShell').classList.add('hidden');
             document.getElementById('appShell').classList.remove('flex');
 
-            document.getElementById('loginIdError').classList.add('hidden');
-            document.getElementById('loginNameMismatchError').classList.add('hidden');
-            updateLoginRateBadge();
+            switchAuthTab('login');
             renderSavedAccountsChips();
             refreshIcons();
         }
@@ -949,7 +1156,7 @@
             inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 6);
             document.getElementById('idDigitCounter').textContent = `${inputEl.value.length} / 6 digits`;
             document.getElementById('loginIdError').classList.add('hidden');
-            document.getElementById('loginNameMismatchError').classList.add('hidden');
+            document.getElementById('loginAuthError').classList.add('hidden');
 
             if (inputEl.value.length === 6) {
                 updateLoginRateBadge();
@@ -971,20 +1178,7 @@
 
         function updateLoginRateBadge() {
             const skillKey = document.getElementById('loginSkillType').value;
-            const empId = document.getElementById('loginEmpId').value;
-            let rateObj = DEFAULT_SKILL_RATES[skillKey];
-
-            if (/^\d{6}$/.test(empId)) {
-                try {
-                    const existingRaw = localStorage.getItem(USER_DATA_PREFIX + empId);
-                    if (existingRaw) {
-                        const parsed = JSON.parse(existingRaw);
-                        if (parsed.skillRates?.[skillKey]) {
-                            rateObj = parsed.skillRates[skillKey];
-                        }
-                    }
-                } catch (e) {}
-            }
+            const rateObj = globalConfig.skillRates[skillKey] || DEFAULT_SKILL_RATES[skillKey];
 
             const basicNum = Number(rateObj.monthlyBasic) || 0;
             const otNum = Number(rateObj.otRate) || 0;
@@ -994,16 +1188,16 @@
             document.getElementById('previewFormulaText').textContent = `Formula: ((${basicNum.toLocaleString('en-IN')} ÷ 26) ÷ 8) × 2 = ₹${otNum.toFixed(2)}/hr`;
         }
 
-        async function handleLogin(e) {
+        async function handleAuthSubmit(e) {
             e.preventDefault();
             const enteredName = document.getElementById('loginName').value.trim();
             const empId = document.getElementById('loginEmpId').value.trim();
-            const skillType = document.getElementById('loginSkillType').value;
+            const selectedSkill = document.getElementById('loginSkillType').value;
 
             const idErrEl = document.getElementById('loginIdError');
-            const nameErrEl = document.getElementById('loginNameMismatchError');
+            const authErrEl = document.getElementById('loginAuthError');
             idErrEl.classList.add('hidden');
-            nameErrEl.classList.add('hidden');
+            authErrEl.classList.add('hidden');
 
             if (!/^\d{6}$/.test(empId)) {
                 idErrEl.classList.remove('hidden');
@@ -1013,56 +1207,75 @@
 
             const submitBtn = document.getElementById('loginSubmitBtn');
             submitBtn.disabled = true;
-            submitBtn.innerHTML = `<span>Checking Profile...</span>`;
+            document.getElementById('loginSubmitText').textContent = 'Checking Account...';
 
             try {
-                // Check local partition first
+                await fetchCloudGlobalConfig().catch(() => {});
                 const hasLocal = loadUserPartitionLocal(empId);
                 let cloudProfile = null;
+                let cloudReachable = true;
                 try {
                     cloudProfile = await fetchCloudUserProfile(empId);
                 } catch (err) {
-                    // Offline mode
+                    cloudReachable = false;
                 }
 
-                // Enforce Full Name + 6-Digit ID match if profile already exists
                 const existingOwnerName = cloudProfile?.full_name || (hasLocal ? userData.fullName : '');
-                if (existingOwnerName && existingOwnerName.trim().toLowerCase() !== enteredName.toLowerCase()) {
-                    nameErrEl.textContent = `ID ${empId} is registered to "${existingOwnerName}". Please enter the matching Full Name or use your own 6-digit ID.`;
-                    nameErrEl.classList.remove('hidden');
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<span>Open My Sheet</span><i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>`;
-                    refreshIcons();
-                    return;
-                }
 
-                // If cloud profile exists, hydrate its custom skillRates
-                if (cloudProfile && cloudProfile.skill_rates) {
-                    userData.skillRates = {
-                        unskilled:    { ...DEFAULT_SKILL_RATES.unskilled,    ...(cloudProfile.skill_rates.unskilled || {}) },
-                        semi_skilled: { ...DEFAULT_SKILL_RATES.semi_skilled, ...(cloudProfile.skill_rates.semi_skilled || {}) },
-                        skilled:      { ...DEFAULT_SKILL_RATES.skilled,      ...(cloudProfile.skill_rates.skilled || {}) },
-                        high_skilled: { ...DEFAULT_SKILL_RATES.high_skilled, ...(cloudProfile.skill_rates.high_skilled || {}) }
+                if (authMode === 'login') {
+                    // LOG IN MODE: Account must already exist locally or in Supabase
+                    if (!existingOwnerName) {
+                        authErrEl.textContent = cloudReachable
+                            ? `No account found for ID ${empId}. Tap "New Account" above to register first.`
+                            : `ID ${empId} is not saved offline on this phone. Connect to internet or tap "New Account".`;
+                        authErrEl.classList.remove('hidden');
+                        return;
+                    }
+                    if (existingOwnerName.trim().toLowerCase() !== enteredName.toLowerCase()) {
+                        authErrEl.textContent = `ID ${empId} belongs to "${existingOwnerName}". Please enter the exact matching Full Name.`;
+                        authErrEl.classList.remove('hidden');
+                        return;
+                    }
+
+                    const resolvedSkill = cloudProfile?.skill_type || userData.skillType || 'high_skilled';
+                    userData.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
+                    currentUser = { empId, name: existingOwnerName, skillType: resolvedSkill };
+
+                    localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
+                    upsertSavedAccount(currentUser);
+                    saveUserPartitionLocal();
+
+                    showMainAppScreen();
+                    await syncUserFromSupabase(empId, existingOwnerName, resolvedSkill, true);
+                    showToast(`Welcome back, ${existingOwnerName}`);
+                } else {
+                    // NEW ACCOUNT (SIGN UP) MODE: Prevent overwriting an existing ID
+                    if (existingOwnerName) {
+                        authErrEl.textContent = `ID ${empId} is already registered to "${existingOwnerName}". Switch to the "Log In" tab to open it.`;
+                        authErrEl.classList.remove('hidden');
+                        return;
+                    }
+
+                    userData = {
+                        fullName: enteredName,
+                        skillType: selectedSkill,
+                        skillRates: JSON.parse(JSON.stringify(globalConfig.skillRates)),
+                        entries: []
                     };
+                    currentUser = { empId, name: enteredName, skillType: selectedSkill };
+
+                    localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
+                    upsertSavedAccount(currentUser);
+                    saveUserPartitionLocal();
+
+                    showMainAppScreen();
+                    await syncUserFromSupabase(empId, enteredName, selectedSkill, true);
+                    showToast(`Account created for ${enteredName}`);
                 }
-
-                const finalName = cloudProfile?.full_name || enteredName;
-                currentUser = {
-                    empId,
-                    name: finalName,
-                    skillType
-                };
-
-                localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
-                upsertSavedAccount(currentUser);
-                saveUserPartitionLocal();
-
-                showMainAppScreen();
-                await syncUserFromSupabase(empId, finalName, skillType, true);
-                showToast(`Welcome, ${finalName}`);
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = `<span>Open My Sheet</span><i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>`;
+                document.getElementById('loginSubmitText').textContent =
+                    authMode === 'login' ? 'Log In to My Sheet' : 'Create Account & Open';
                 refreshIcons();
             }
         }
@@ -1084,12 +1297,11 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.onclick = () => {
+                    switchAuthTab('login');
                     document.getElementById('loginName').value = acc.name;
                     document.getElementById('loginEmpId').value = acc.empId;
                     document.getElementById('idDigitCounter').textContent = '6 / 6 digits';
-                    document.getElementById('loginSkillType').value = acc.skillType || 'high_skilled';
-                    document.getElementById('loginNameMismatchError').classList.add('hidden');
-                    updateLoginRateBadge();
+                    document.getElementById('loginAuthError').classList.add('hidden');
                 };
                 btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-yellow-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 transition btn-tap';
                 btn.innerHTML = `
@@ -1122,7 +1334,7 @@
 
         function getActiveSkillRates() {
             const skillKey = currentUser?.skillType || 'high_skilled';
-            return userData.skillRates[skillKey] || DEFAULT_SKILL_RATES[skillKey];
+            return globalConfig.skillRates[skillKey] || userData.skillRates[skillKey] || DEFAULT_SKILL_RATES[skillKey];
         }
 
         function renderDashboard() {
@@ -1192,7 +1404,7 @@
                         <td class="excel-cell py-2.5 px-1 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">${formatDisplayDate(row.date)}</td>
                         <td class="excel-cell py-2.5 px-1 ${shiftColorClass} truncate">${escapeHTML(row.shift)}</td>
                         <td class="excel-cell py-2.5 px-1 font-bold ${otHrs > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-400'}">${formatHoursToHm(otHrs)}</td>
-                        <td class="excel-cell py-2.5 px-1 text-slate-600 dark:text-slate-300 truncate">${escapeHTML(row.day)}</td>
+                        <td class="excel-cell py-2.5 px-1 text-slate-600 dark:text-slate-300 truncate">${escapeHTML(row.day || getDayNameFromISO(row.date))}</td>
                         <td class="excel-cell py-2.5 px-1 font-extrabold text-emerald-700 dark:text-emerald-400">${formatMoney(rowAmount)}</td>
                     `;
                     tbody.appendChild(tr);
@@ -1228,7 +1440,7 @@
         }
 
         // =========================================================================
-        // DATE, DAY & AUTO-SHIFT HELPERS
+        // DATE, FULL WEEKDAY (Sunday - Saturday) & AUTO-SHIFT HELPERS
         // =========================================================================
         function formatISODate(dateObj) {
             const y = dateObj.getFullYear();
@@ -1243,14 +1455,23 @@
             return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
         }
 
-        function formatShortDay(fullDay) {
-            return String(fullDay || '').slice(0, 3);
-        }
-
         function getDayNameFromISO(isoStr) {
             const [y, m, d] = isoStr.split('-').map(Number);
             if (!y || !m || !d) return '';
-            return formatShortDay(DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()]);
+            return DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()];
+        }
+
+        function updateLiveWeekdayBadge(dayName) {
+            const badge = document.getElementById('liveWeekdayBadge');
+            if (!badge) return;
+            badge.textContent = dayName || '—';
+            if (dayName === 'Sunday') {
+                badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-red-100 text-red-700 border border-red-300';
+            } else if (dayName === 'Saturday') {
+                badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-blue-100 text-blue-800 border border-blue-300';
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300';
+            }
         }
 
         function detectAutoShiftByClock(dateObj = new Date()) {
@@ -1326,7 +1547,6 @@
             let inMins = inH * 60 + inM;
             let outMins = outH * 60 + outM;
 
-            // Handle overnight Night shift crossing midnight
             if (outMins <= inMins) {
                 outMins += 24 * 60;
             }
@@ -1338,8 +1558,6 @@
             if (extraMins <= 0) {
                 document.getElementById('entryOT').value = 0;
             } else {
-                // Company 5-minute grace rule per 30-min slab:
-                // e.g., 7:00->7:00 = 1h 15m (75m) -> 1.0h; 7:00->7:05 = 1h 20m (80m) -> 1.5h
                 const slabs = Math.floor((extraMins + 10) / 30);
                 const otHours = Math.max(0, slabs * 0.5);
                 document.getElementById('entryOT').value = otHours;
@@ -1366,7 +1584,9 @@
                 smartCard.classList.add('hidden');
                 document.getElementById('entryId').value = entry.id;
                 document.getElementById('entryDate').value = entry.date;
-                document.getElementById('entryDay').value = entry.day;
+                const resolvedDay = entry.day || getDayNameFromISO(entry.date);
+                document.getElementById('entryDay').value = resolvedDay;
+                updateLiveWeekdayBadge(resolvedDay);
                 document.getElementById('entryShift').value = entry.shift || 'Day';
                 document.getElementById('entryInTime').value = entry.inTime || '';
                 document.getElementById('entryOutTime').value = entry.outTime || '';
@@ -1383,8 +1603,10 @@
                     defaultDate = new Date(selectedYear, selectedMonth, 1);
                 }
                 const iso = formatISODate(defaultDate);
+                const todayDayName = getDayNameFromISO(iso);
                 document.getElementById('entryDate').value = iso;
-                document.getElementById('entryDay').value = getDayNameFromISO(iso);
+                document.getElementById('entryDay').value = todayDayName;
+                updateLiveWeekdayBadge(todayDayName);
                 document.getElementById('entryShift').value = autoShift;
                 renderPunchPresets(autoShift);
 
@@ -1421,7 +1643,9 @@
         function onDateChange() {
             const iso = document.getElementById('entryDate').value;
             if (iso) {
-                document.getElementById('entryDay').value = getDayNameFromISO(iso);
+                const dayName = getDayNameFromISO(iso);
+                document.getElementById('entryDay').value = dayName;
+                updateLiveWeekdayBadge(dayName);
             }
         }
 
@@ -1450,7 +1674,7 @@
             e.preventDefault();
             const id = document.getElementById('entryId').value;
             const date = document.getElementById('entryDate').value;
-            const day = document.getElementById('entryDay').value.trim();
+            const day = document.getElementById('entryDay').value.trim() || getDayNameFromISO(date);
             const shift = document.getElementById('entryShift').value;
             const inTime = document.getElementById('entryInTime').value;
             const outTime = document.getElementById('entryOutTime').value;
@@ -1527,13 +1751,17 @@
         }
 
         // =========================================================================
-        // MODAL 2: SALARY & SKILL SETTINGS ( ((Basic / 26) / 8) * 2 )
+        // MODAL 2: TWO-MODE SETTINGS (USER TAB vs. PASSWORD-LOCKED ADMIN TAB)
         // =========================================================================
         function openSettingsModal() {
-            draftSkillRates = JSON.parse(JSON.stringify(userData.skillRates));
-            const activeSkill = currentUser?.skillType || 'high_skilled';
-            document.getElementById('settingsSkillSelect').value = activeSkill;
-            onSettingsSkillChange();
+            isAdminUnlocked = false;
+            document.getElementById('adminKeyInput').value = '';
+            document.getElementById('adminKeyError').classList.add('hidden');
+            document.getElementById('adminLockBox').classList.remove('hidden');
+            document.getElementById('adminUnlockedContent').classList.add('hidden');
+
+            switchSettingsTab('user');
+            populateUserSettingsPane();
             document.getElementById('settingsModal').classList.remove('hidden');
             refreshIcons();
         }
@@ -1542,74 +1770,67 @@
             document.getElementById('settingsModal').classList.add('hidden');
         }
 
-        function onSettingsSkillChange() {
-            const skillKey = document.getElementById('settingsSkillSelect').value;
-            const rateObj = draftSkillRates[skillKey] || DEFAULT_SKILL_RATES[skillKey];
+        function switchSettingsTab(tab) {
+            const userBtn = document.getElementById('settingsTabUserBtn');
+            const adminBtn = document.getElementById('settingsTabAdminBtn');
+            const userPane = document.getElementById('settingsUserPane');
+            const adminPane = document.getElementById('settingsAdminPane');
 
-            document.getElementById('settingsSelectedSkillBadge').textContent = SKILL_LABELS[skillKey];
-            document.getElementById('settingSkillMonthlyBasic').value = rateObj.monthlyBasic;
-            document.getElementById('settingSkillOtRate').value = rateObj.otRate;
-
-            renderAllSkillsOverview();
+            if (tab === 'user') {
+                userBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 bg-yellow-400 text-slate-950 transition btn-tap';
+                adminBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white transition btn-tap';
+                userPane.classList.remove('hidden');
+                adminPane.classList.add('hidden');
+                populateUserSettingsPane();
+            } else {
+                adminBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 bg-yellow-400 text-slate-950 transition btn-tap';
+                userBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold flex items-center justify-center gap-1.5 text-slate-300 hover:text-white transition btn-tap';
+                adminPane.classList.remove('hidden');
+                userPane.classList.add('hidden');
+                if (!isAdminUnlocked) {
+                    setTimeout(() => document.getElementById('adminKeyInput').focus(), 60);
+                }
+            }
+            refreshIcons();
         }
 
-        function onSettingsBasicInput() {
-            const skillKey = document.getElementById('settingsSkillSelect').value;
-            const monthlyBasic = parseFloat(document.getElementById('settingSkillMonthlyBasic').value) || 0;
-            const autoOtRate = computeAutoOtRate(monthlyBasic);
-
-            document.getElementById('settingSkillOtRate').value = autoOtRate;
-            draftSkillRates[skillKey] = { monthlyBasic, otRate: autoOtRate };
-            renderAllSkillsOverview();
+        // --- TAB A: USER SELF-PROMOTION & PROFILE ---
+        function populateUserSettingsPane() {
+            if (!currentUser) return;
+            const currentSkill = currentUser.skillType || 'high_skilled';
+            document.getElementById('userSettingsNameId').textContent = `${currentUser.name} (${currentUser.empId})`;
+            document.getElementById('userSettingsCurrentBadge').textContent = SKILL_LABELS[currentSkill] || 'High Skilled';
+            document.getElementById('userSelfSkillSelect').value = currentSkill;
+            previewUserSelfSkill();
         }
 
-        function onSettingsManualOtInput() {
-            const skillKey = document.getElementById('settingsSkillSelect').value;
-            const monthlyBasic = parseFloat(document.getElementById('settingSkillMonthlyBasic').value) || 0;
-            const otRate = parseFloat(document.getElementById('settingSkillOtRate').value) || 0;
-
-            draftSkillRates[skillKey] = { monthlyBasic, otRate };
-            renderAllSkillsOverview();
+        function previewUserSelfSkill() {
+            const chosenSkill = document.getElementById('userSelfSkillSelect').value;
+            const rateObj = globalConfig.skillRates[chosenSkill] || DEFAULT_SKILL_RATES[chosenSkill];
+            document.getElementById('userSelfRateText').textContent =
+                `₹${Number(rateObj.monthlyBasic).toLocaleString('en-IN')} • ₹${Number(rateObj.otRate).toFixed(2)}/hr`;
         }
 
-        function renderAllSkillsOverview() {
-            const container = document.getElementById('allSkillsOverviewList');
-            const selectedSkill = document.getElementById('settingsSkillSelect').value;
-            container.innerHTML = '';
+        async function saveUserSelfSkill() {
+            if (!currentUser) return;
+            const newSkill = document.getElementById('userSelfSkillSelect').value;
+            currentUser.skillType = newSkill;
+            userData.skillType = newSkill;
+            userData.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
 
-            ['unskilled', 'semi_skilled', 'skilled', 'high_skilled'].forEach(key => {
-                const item = draftSkillRates[key];
-                const isSelected = key === selectedSkill;
-                const row = document.createElement('div');
-                row.onclick = () => {
-                    document.getElementById('settingsSkillSelect').value = key;
-                    onSettingsSkillChange();
-                };
-                row.className = `px-3 py-2 flex items-center justify-between cursor-pointer transition ${isSelected ? 'bg-yellow-50 dark:bg-slate-800 font-extrabold' : 'bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/60'}`;
-                row.innerHTML = `
-                    <span class="text-slate-800 dark:text-slate-200">${SKILL_LABELS[key]}</span>
-                    <span class="text-slate-600 dark:text-slate-300">Basic ₹${Number(item.monthlyBasic).toLocaleString('en-IN')} → <strong class="text-amber-600 dark:text-amber-400">₹${Number(item.otRate).toFixed(2)}/hr</strong></span>
-                `;
-                container.appendChild(row);
-            });
-        }
-
-        async function saveSettings(e) {
-            e.preventDefault();
-            onSettingsManualOtInput();
-            userData.skillRates = JSON.parse(JSON.stringify(draftSkillRates));
-
-            const activeOtRate = Number(getActiveSkillRates().otRate) || 0;
+            const newOtRate = Number(getActiveSkillRates().otRate) || 0;
             userData.entries = userData.entries.map(ent => {
                 const otHrs = parseFloat(ent.ot) || 0;
                 return {
                     ...ent,
-                    amount: Math.round((otHrs * activeOtRate + Number.EPSILON) * 100) / 100
+                    amount: Math.round((otHrs * newOtRate + Number.EPSILON) * 100) / 100
                 };
             });
 
+            localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
+            upsertSavedAccount(currentUser);
             saveUserPartitionLocal();
-            closeSettingsModal();
+            populateUserSettingsPane();
             renderDashboard();
 
             setSyncBadgeState('syncing');
@@ -1621,10 +1842,207 @@
                     }
                 }
                 setSyncBadgeState('synced');
-                showToast('Rates updated & synced to cloud');
+                showToast(`Updated to ${SKILL_LABELS[newSkill]} & synced!`);
             } catch (err) {
                 setSyncBadgeState('offline');
-                showToast('Rates updated locally');
+                showToast(`Updated to ${SKILL_LABELS[newSkill]} locally`);
+            }
+        }
+
+        // --- TAB B: ADMIN PANEL (UNLOCK, SALARY HIKES, USER PROMOTIONS) ---
+        function unlockAdminPanel() {
+            const entered = document.getElementById('adminKeyInput').value.trim();
+            const errEl = document.getElementById('adminKeyError');
+
+            if (entered === globalConfig.adminKey) {
+                isAdminUnlocked = true;
+                errEl.classList.add('hidden');
+                document.getElementById('adminLockBox').classList.add('hidden');
+                document.getElementById('adminUnlockedContent').classList.remove('hidden');
+                renderAdminSalaryEditor();
+                loadAdminUsersList();
+                refreshIcons();
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function renderAdminSalaryEditor() {
+            const container = document.getElementById('adminSalaryRows');
+            container.innerHTML = '';
+
+            ['unskilled', 'semi_skilled', 'skilled', 'high_skilled'].forEach(key => {
+                const item = globalConfig.skillRates[key] || DEFAULT_SKILL_RATES[key];
+                const row = document.createElement('div');
+                row.className = 'p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="min-w-[95px]">
+                        <div class="text-xs font-extrabold text-slate-900 dark:text-white">${SKILL_LABELS[key]}</div>
+                        <div id="adminPreviewOt_${key}" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">OT: ₹${Number(item.otRate).toFixed(2)}/hr</div>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-bold text-slate-400">₹</span>
+                        <input type="number" id="adminBasicInput_${key}" value="${item.monthlyBasic}" min="0" step="any" required
+                            oninput="onAdminSalaryInput('${key}')"
+                            class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border border-blue-400 text-xs font-extrabold text-right">
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function onAdminSalaryInput(skillKey) {
+            const basicVal = parseFloat(document.getElementById(`adminBasicInput_${skillKey}`).value) || 0;
+            const autoOt = computeAutoOtRate(basicVal);
+            document.getElementById(`adminPreviewOt_${skillKey}`).textContent = `OT: ₹${autoOt.toFixed(2)}/hr`;
+        }
+
+        async function saveAdminGlobalSalaries(e) {
+            e.preventDefault();
+            ['unskilled', 'semi_skilled', 'skilled', 'high_skilled'].forEach(key => {
+                const basicVal = parseFloat(document.getElementById(`adminBasicInput_${key}`).value) || 0;
+                globalConfig.skillRates[key] = {
+                    monthlyBasic: basicVal,
+                    otRate: computeAutoOtRate(basicVal)
+                };
+            });
+
+            saveLocalGlobalConfig();
+            userData.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
+
+            const activeOtRate = Number(getActiveSkillRates().otRate) || 0;
+            userData.entries = userData.entries.map(ent => {
+                const otHrs = parseFloat(ent.ot) || 0;
+                return {
+                    ...ent,
+                    amount: Math.round((otHrs * activeOtRate + Number.EPSILON) * 100) / 100
+                };
+            });
+            saveUserPartitionLocal();
+            renderDashboard();
+
+            setSyncBadgeState('syncing');
+            try {
+                await upsertCloudGlobalConfig();
+                if (currentUser) {
+                    await upsertCloudUserProfile(currentUser, globalConfig.skillRates);
+                    for (const ent of userData.entries) {
+                        if (isUUID(ent.id)) {
+                            await updateCloudLog(ent);
+                        }
+                    }
+                }
+                setSyncBadgeState('synced');
+                showToast('Global salaries updated for all users!');
+            } catch (err) {
+                setSyncBadgeState('offline');
+                showToast('Global salaries saved locally');
+            }
+        }
+
+        async function loadAdminUsersList() {
+            const container = document.getElementById('adminUsersListContainer');
+            container.innerHTML = '<div class="p-3 text-center text-slate-400">Loading registered employees...</div>';
+
+            let usersMap = {};
+            getSavedAccounts().forEach(acc => {
+                usersMap[acc.empId] = { emp_id: acc.empId, full_name: acc.name, skill_type: acc.skillType || 'high_skilled' };
+            });
+
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/app_users?select=emp_id,full_name,skill_type&order=emp_id.asc`, {
+                    method: 'GET',
+                    headers: SUPABASE_HEADERS
+                });
+                if (res.ok) {
+                    const cloudUsers = await res.json();
+                    cloudUsers.forEach(u => {
+                        usersMap[u.emp_id] = u;
+                    });
+                }
+            } catch (err) {}
+
+            const allUsers = Object.values(usersMap);
+            if (allUsers.length === 0) {
+                container.innerHTML = '<div class="p-3 text-center text-slate-400">No employees registered yet.</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            allUsers.forEach(u => {
+                const row = document.createElement('div');
+                row.className = 'p-2.5 flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 dark:text-white truncate">${escapeHTML(u.full_name)}</div>
+                        <div class="text-[10px] font-bold text-slate-400">ID: ${escapeHTML(u.emp_id)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <select id="adminUserSkill_${u.emp_id}" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-[11px] font-extrabold">
+                            <option value="unskilled" ${u.skill_type === 'unskilled' ? 'selected' : ''}>Unskilled</option>
+                            <option value="semi_skilled" ${u.skill_type === 'semi_skilled' ? 'selected' : ''}>Semi Skilled</option>
+                            <option value="skilled" ${u.skill_type === 'skilled' ? 'selected' : ''}>Skilled</option>
+                            <option value="high_skilled" ${u.skill_type === 'high_skilled' ? 'selected' : ''}>High Skilled</option>
+                        </select>
+                        <button type="button" onclick="adminPromoteUser('${escapeHTML(u.emp_id)}', '${escapeHTML(u.full_name)}')"
+                            class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold transition btn-tap">
+                            Save
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        async function adminPromoteUser(empId, fullName) {
+            const selectEl = document.getElementById(`adminUserSkill_${empId}`);
+            if (!selectEl) return;
+            const promotedSkill = selectEl.value;
+
+            try {
+                const raw = localStorage.getItem(USER_DATA_PREFIX + empId);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    parsed.skillType = promotedSkill;
+                    parsed.skillRates = JSON.parse(JSON.stringify(globalConfig.skillRates));
+                    localStorage.setItem(USER_DATA_PREFIX + empId, JSON.stringify(parsed));
+                }
+            } catch (e) {}
+
+            if (currentUser && currentUser.empId === empId) {
+                currentUser.skillType = promotedSkill;
+                userData.skillType = promotedSkill;
+                localStorage.setItem(STORAGE_ACTIVE_SESSION, JSON.stringify(currentUser));
+                upsertSavedAccount(currentUser);
+                renderDashboard();
+            }
+
+            setSyncBadgeState('syncing');
+            try {
+                await upsertCloudUserProfile({ empId, name: fullName, skillType: promotedSkill }, globalConfig.skillRates);
+                setSyncBadgeState('synced');
+                showToast(`${fullName} updated to ${SKILL_LABELS[promotedSkill]}`);
+            } catch (err) {
+                setSyncBadgeState('offline');
+                showToast(`Updated ${fullName} locally (Offline)`);
+            }
+        }
+
+        async function updateAdminSecurityKey() {
+            const newKey = document.getElementById('newAdminKeyInput').value.trim();
+            if (newKey.length < 4) {
+                showToast('Enter at least 4 characters for Admin Key');
+                return;
+            }
+            globalConfig.adminKey = newKey;
+            saveLocalGlobalConfig();
+            document.getElementById('newAdminKeyInput').value = '';
+
+            try {
+                await upsertCloudGlobalConfig();
+                showToast('Admin Security Key updated & synced!');
+            } catch (err) {
+                showToast('Admin Key updated locally');
             }
         }
 
@@ -1635,7 +2053,7 @@
             if (!currentUser) return;
             const payload = {
                 app: 'ShiftOTTracker',
-                version: 3,
+                version: 4,
                 exportedAt: new Date().toISOString(),
                 user: currentUser,
                 data: userData
@@ -1663,7 +2081,7 @@
                         userData = {
                             fullName: currentUser.name,
                             skillType: currentUser.skillType,
-                            skillRates: { ...DEFAULT_SKILL_RATES, ...(parsed.data.skillRates || {}) },
+                            skillRates: { ...globalConfig.skillRates, ...(parsed.data.skillRates || {}) },
                             entries: parsed.data.entries
                         };
                         saveUserPartitionLocal();
@@ -1718,7 +2136,7 @@
                     formatDisplayDate(r.date),
                     `"${String(r.shift).replace(/"/g, '""')}"`,
                     formatHoursToHm(ot),
-                    r.day,
+                    r.day || getDayNameFromISO(r.date),
                     amt
                 ]);
             });
@@ -1769,7 +2187,7 @@
                 const amt = Math.round((ot * otRate + Number.EPSILON) * 100) / 100;
                 totalOT = Math.round((totalOT + ot + Number.EPSILON) * 100) / 100;
                 totalOTMoney = Math.round((totalOTMoney + amt + Number.EPSILON) * 100) / 100;
-                lines.push(`${formatDisplayDate(r.date)} | ${r.shift} | ${formatHoursToHm(ot)} | ${r.day} | ${formatMoney(amt)}`);
+                lines.push(`${formatDisplayDate(r.date)} | ${r.shift} | ${formatHoursToHm(ot)} | ${r.day || getDayNameFromISO(r.date)} | ${formatMoney(amt)}`);
             });
 
             lines.push(`-----------------------------------`);
