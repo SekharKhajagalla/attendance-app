@@ -10,8 +10,9 @@
     <meta name="apple-mobile-web-app-title" content="Shift & OT">
     <title>Shift & OT Tracker</title>
 
-    <!-- Link to the external manifest.json for true standalone PWA install -->
+    <!-- External Web App Manifest for Standalone PWA / APK Packaging -->
     <link rel="manifest" href="./manifest.json">
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
@@ -233,31 +234,38 @@
             <div class="grid grid-cols-2 gap-2">
                 <!-- Card 1: Total OT Hours -->
                 <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
-                    <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Total OT Hours</div>
+                    <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Payable OT Hours</div>
                     <div id="cardTotalOtHours" class="mt-1 text-base font-extrabold text-amber-600">0h 00m</div>
-                    <div id="cardTotalOtDec" class="text-[10px] font-semibold text-slate-400">0.0 hrs logged</div>
+                    <div id="cardTotalOtDec" class="text-[10px] font-semibold text-slate-400">0.0 hrs payable</div>
                 </div>
 
                 <!-- Card 2: Total OT Amount -->
                 <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 shadow-xs">
-                    <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider">Total OT Amount</div>
+                    <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider">Payable OT Amount</div>
                     <div id="cardTotalOtAmount" class="mt-1 text-base font-extrabold text-amber-700">₹0</div>
                     <div id="cardHourlyRateSub" class="text-[10px] font-semibold text-amber-700/80">@ ₹223.50 / hr</div>
                 </div>
 
-                <!-- Card 3: Working Days Logged -->
-                <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
-                    <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Working Days</div>
-                    <div id="cardWorkingDays" class="mt-1 text-base font-extrabold text-slate-900">0 Days</div>
-                    <div id="cardBasicSub" class="text-[10px] font-semibold text-slate-400">Basic: ₹23,244</div>
+                <!-- Card 3: Leave / Comp-Off Status & Deduction -->
+                <div id="cardLeaveBox" class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Leave / Deduction</div>
+                    <div id="cardLeaveDeduction" class="mt-1 text-base font-extrabold text-slate-900">₹0</div>
+                    <div id="cardLeaveSub" class="text-[10px] font-semibold text-slate-400">0 Leaves • Basic: ₹23,244</div>
                 </div>
 
-                <!-- Card 4: Estimated Total Pay (Basic + OT) -->
+                <!-- Card 4: Net Estimated Total Pay (Basic + OT - Leave Cut) -->
                 <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-xs">
-                    <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Basic + OT Pay</div>
+                    <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Net Estimated Pay</div>
                     <div id="cardEstimatedPay" class="mt-1 text-base font-extrabold text-emerald-700">₹23,244</div>
-                    <div class="text-[10px] font-semibold text-emerald-700/80">Monthly estimate</div>
+                    <div id="cardPolicySub" class="text-[10px] font-semibold text-emerald-700/80">Basic + OT - Leave Cut</div>
                 </div>
+            </div>
+
+            <!-- Active HR Rule Banner (Shows Sunday Optional Status, Festival Count & Leave Cut Mode) -->
+            <div class="px-3 py-1.5 rounded-xl bg-slate-900 text-slate-200 flex flex-wrap items-center justify-between gap-1.5 text-[10px] font-bold">
+                <span id="activeSundayPolicyTag" class="text-amber-300">☀ Sunday: Optional Off / Full OT</span>
+                <span id="activeHolidayCountTag" class="text-sky-300 hidden">🎉 0 Holidays</span>
+                <span id="activeLeavePolicyTag" class="text-emerald-300">Leave: Basic Salary Cut</span>
             </div>
 
             <!-- Quick Export & Share Bar -->
@@ -276,7 +284,7 @@
         <!-- Exact 5-Column Attendance Table -->
         <main class="flex-1 px-2.5 pt-3 pb-6 overflow-x-auto">
             <div class="flex items-center justify-between mb-1.5 px-1">
-                <span class="text-[11px] font-bold text-slate-500">Tap any row to edit or delete</span>
+                <span class="text-[11px] font-bold text-slate-500">Tap row to edit • Holidays auto-show as Paid Off</span>
                 <span id="tableRatePill" class="text-[10px] font-extrabold text-slate-600">Rate: ₹223.50/hr</span>
             </div>
 
@@ -363,24 +371,34 @@
                     <input type="hidden" id="entryDayName">
                 </div>
 
-                <!-- Shift Toggle: Day (9:00 AM - 5:45 PM) vs Night (9:00 PM - 5:45 AM) -->
+                <!-- Shift / Leave Toggle: Day, Night, or Leave / Off -->
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Shift Timing</label>
-                    <div class="grid grid-cols-2 gap-2">
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Shift / Attendance Status</label>
+                    <div class="grid grid-cols-3 gap-1.5">
                         <button type="button" id="shiftBtnDay" onclick="selectEntryShift('Day')"
-                            class="py-2.5 px-3 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-xs font-extrabold text-center transition btn-tap">
-                            ☀ Day (9:00 AM - 5:45 PM)
+                            class="py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-center transition btn-tap">
+                            ☀ Day Shift
                         </button>
                         <button type="button" id="shiftBtnNight" onclick="selectEntryShift('Night')"
-                            class="py-2.5 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-extrabold text-center transition btn-tap">
-                            🌙 Night (9:00 PM - 5:45 AM)
+                            class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap">
+                            🌙 Night Shift
+                        </button>
+                        <button type="button" id="shiftBtnLeave" onclick="selectEntryShift('Leave')"
+                            class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-red-700 text-[11px] font-extrabold text-center transition btn-tap">
+                            🚫 Leave / Off
                         </button>
                     </div>
                     <input type="hidden" id="entryShift" value="Day">
                 </div>
 
+                <!-- Sunday / Festival Holiday Status Notice -->
+                <div id="sundayStatusNotice" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950"></div>
+
+                <!-- Leave Mode Notice (Shown when Leave / Off is selected) -->
+                <div id="leaveModeNotice" class="hidden p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-900 space-y-1"></div>
+
                 <!-- 1-Tap Company Punch Presets -->
-                <div>
+                <div id="punchPresetsWrapper">
                     <div class="flex items-center justify-between mb-1.5">
                         <span class="text-xs font-extrabold text-slate-700">1-Tap Company Punch Presets</span>
                         <span id="presetShiftTag" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-yellow-100 text-amber-900">Day Shift</span>
@@ -389,7 +407,7 @@
                 </div>
 
                 <!-- Custom Punch In / Punch Out & OT Hours -->
-                <div class="grid grid-cols-3 gap-2">
+                <div id="customTimesWrapper" class="grid grid-cols-3 gap-2">
                     <div>
                         <label for="entryInTime" class="block text-[11px] font-bold text-slate-700 mb-1">Punch In</label>
                         <input type="time" id="entryInTime" onchange="recalcFromCustomTimes()"
@@ -408,13 +426,13 @@
                 </div>
 
                 <!-- Live Calculated Preview -->
-                <div class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-1 text-xs">
+                <div id="entryPreviewCard" class="p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-1 text-xs">
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-emerald-900">Calculated OT:</span>
+                        <span id="previewEntryLabel1" class="font-bold text-emerald-900">Calculated OT:</span>
                         <strong id="previewEntryOtText" class="text-slate-900 font-extrabold">0h 00m (0.0 hrs)</strong>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="font-bold text-emerald-900">OT Amount:</span>
+                        <span id="previewEntryLabel2" class="font-bold text-emerald-900">OT Amount:</span>
                         <strong id="previewEntryAmtText" class="text-emerald-700 font-extrabold">0.0 × ₹223.50 = ₹0</strong>
                     </div>
                     <input type="hidden" id="entryAmount" value="0">
@@ -474,7 +492,7 @@
                             Skill Type (Self-Update on Promotion)
                         </label>
                         <p class="text-[11px] text-slate-600 mb-2">
-                            Update your Skill Type if promoted. Basic Salary rates are controlled by Admin.
+                            Update your Skill Type if promoted. Basic Salary rates & Holidays are controlled by Admin.
                         </p>
                         <select id="setSelfSkillSelect" onchange="previewSelfSkillChange()"
                             class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-extrabold text-slate-900">
@@ -521,7 +539,7 @@
                 <div id="adminLockGate" class="p-4 rounded-2xl bg-slate-100 border border-slate-300 space-y-3 text-center">
                     <h3 class="text-sm font-extrabold text-slate-900">🔐 Admin Security Key Required</h3>
                     <p class="text-[11px] text-slate-600">
-                        Enter the Admin Security Key to manage global salary hikes or promote registered employees.
+                        Enter the Admin Security Key to declare Festival Holidays, Sunday rules, Leave cuts, or Salary hikes.
                     </p>
                     <div class="max-w-xs mx-auto space-y-2">
                         <input type="password" id="adminKeyInput" placeholder="Enter Security Key"
@@ -537,10 +555,84 @@
 
                 <!-- Unlocked Admin Controls -->
                 <div id="adminUnlockedBody" class="hidden space-y-4">
-                    <!-- 1. Global Skill Salary Hike Editor -->
+                    <!-- 1. Admin Holiday, Festival & OT Day Calendar Manager -->
+                    <div class="p-3.5 rounded-2xl bg-sky-50/80 border-2 border-sky-400 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-950">1. Holiday, Festival & OT Calendar</span>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-200 text-sky-950">All Users</span>
+                        </div>
+                        <p class="text-[11px] text-slate-700 leading-snug">
+                            Declare any date as a <strong>Festival Holiday</strong> or <strong>Sunday Holiday</strong>. It auto-shows as <strong>Paid Off (₹0 cut)</strong> for everyone, while workers who come in earn <strong>100% Full OT</strong>.
+                        </p>
+
+                        <div class="p-2.5 rounded-xl bg-white border border-sky-200 space-y-2">
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">Select Date</label>
+                                    <input type="date" id="adminHolidayDate" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-extrabold text-slate-600 mb-0.5">Day Type</label>
+                                    <select id="adminHolidayType" class="w-full px-2 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-extrabold">
+                                        <option value="festival_holiday">🎉 Festival Holiday (Full OT if worked)</option>
+                                        <option value="sunday_holiday">☀ Sunday Holiday / Off (Full OT if worked)</option>
+                                        <option value="normal_day">🏭 Normal Working Day (Override Off)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="adminHolidayLabel" placeholder="Holiday / Festival Name (e.g. Sankranti, Diwali)"
+                                    class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-bold">
+                                <button type="button" onclick="addAdminCalendarDay()"
+                                    class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-yellow-300 text-xs font-extrabold shrink-0 btn-tap">
+                                    Add Date
+                                </button>
+                            </div>
+                            <div id="adminHolidayDatesList" class="space-y-1.5 pt-1 max-h-40 overflow-y-auto"></div>
+                        </div>
+
+                        <!-- Default Sunday Working Policy -->
+                        <div class="space-y-1.5 pt-1 border-t border-sky-200">
+                            <label class="block text-xs font-extrabold text-slate-800">Default Sunday Rule (Sundays Optional Off)</label>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button type="button" id="adminSunFullOtBtn" onclick="setAdminSundayMode('full_ot')"
+                                    class="py-2 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold transition btn-tap">
+                                    Sunday = Optional Off / Full OT
+                                </button>
+                                <button type="button" id="adminSunNormalBtn" onclick="setAdminSundayMode('normal_day')"
+                                    class="py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold transition btn-tap">
+                                    Sunday = Normal Working Day
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Leave Deduction Mode Switch -->
+                        <div class="space-y-1.5 pt-1 border-t border-sky-200">
+                            <label class="block text-xs font-extrabold text-slate-800">Working-Day Leave Deduction Rule</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                <button type="button" id="adminLeaveBasicCutBtn" onclick="setAdminLeaveCutMode('basic_cut')"
+                                    class="py-2.5 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-left transition btn-tap">
+                                    <div>1. Basic Salary Cut</div>
+                                    <div class="text-[10px] font-semibold opacity-80">Cut 1 day wage (-Basic/26); OT stays full</div>
+                                </button>
+                                <button type="button" id="adminLeaveOtCutBtn" onclick="setAdminLeaveCutMode('ot_cut')"
+                                    class="py-2.5 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold text-left transition btn-tap">
+                                    <div>2. Leaves Based on OT Hours</div>
+                                    <div class="text-[10px] font-semibold opacity-80">Sunday Comp-Off first, else -8h OT</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="saveAdminHrPolicies()"
+                            class="w-full bg-slate-900 hover:bg-slate-800 text-yellow-300 font-extrabold text-xs py-2.5 rounded-xl transition btn-tap">
+                            Save & Sync Holidays & HR Policies
+                        </button>
+                    </div>
+
+                    <!-- 2. Global Skill Salary Hike Editor -->
                     <form onsubmit="saveGlobalSalaryRates(event)" class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">1. Global Skill Salary Hike Editor</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700">2. Global Skill Salary Hike Editor</span>
                             <span class="text-[10px] font-bold text-slate-500">((Basic÷26)÷8)×2</span>
                         </div>
                         <div id="adminSalaryInputsList" class="space-y-2"></div>
@@ -550,10 +642,10 @@
                         </button>
                     </form>
 
-                    <!-- 2. Registered Employees & Promotions Manager -->
+                    <!-- 3. Registered Employees & Promotions Manager -->
                     <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">2. Registered Employees & Promotions</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">3. Registered Employees & Promotions</span>
                             <button type="button" onclick="refreshAdminUsersList()" class="text-[11px] font-extrabold text-blue-600 hover:underline">Refresh</button>
                         </div>
                         <div id="adminUsersContainer" class="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden text-xs">
@@ -561,9 +653,9 @@
                         </div>
                     </div>
 
-                    <!-- 3. Change Admin Security Key -->
+                    <!-- 4. Change Admin Security Key -->
                     <div class="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 space-y-2">
-                        <label for="newAdminKeyInput" class="block text-xs font-extrabold text-slate-800">3. Change Admin Security Key</label>
+                        <label for="newAdminKeyInput" class="block text-xs font-extrabold text-slate-800">4. Change Admin Security Key</label>
                         <div class="flex gap-2">
                             <input type="text" id="newAdminKeyInput" placeholder="New Security Key / PIN"
                                 class="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold">
@@ -653,6 +745,11 @@
                 { label: '9:00 PM → 7:00 AM', inTime: '21:00', outTime: '07:00', ot: 1.0 },
                 { label: '9:00 PM → 7:05 AM', inTime: '21:00', outTime: '07:05', ot: 1.5 },
                 { label: '9:00 PM → 5:45 AM (Regular)', inTime: '21:00', outTime: '05:45', ot: 0.0 }
+            ],
+            HolidayFullOt: [
+                { label: 'Holiday / Sunday 8 Hr Shift (8h OT)', inTime: '09:00', outTime: '17:00', ot: 8.0 },
+                { label: 'Holiday / Sunday 10 Hr Shift (10h OT)', inTime: '09:00', outTime: '19:00', ot: 10.0 },
+                { label: 'Holiday / Sunday 12 Hr Shift (12h OT)', inTime: '07:00', outTime: '19:00', ot: 12.0 }
             ]
         };
 
@@ -669,6 +766,9 @@
         let currentUser = null; // { empId, name, skillType }
         let globalConfig = {
             adminKey: '400814',
+            sundayMode: 'full_ot',      // 'full_ot' (optional off / full OT if worked) | 'normal_day'
+            leaveCutMode: 'basic_cut',  // 'basic_cut' | 'ot_cut'
+            calendarOverrides: {},      // { 'YYYY-MM-DD': { type: 'festival_holiday'|'sunday_holiday'|'normal_day', label: '...' } }
             skillRates: JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES))
         };
         let userPartition = {
@@ -743,7 +843,102 @@
         }
 
         // =========================================================================
-        // 4. OFFLINE-FIRST STORAGE & SYNC QUEUE ENGINE ('shift_ot_sync_queue')
+        // 4. DATE CLASSIFICATION HELPERS (SUNDAY OPTIONAL OFF & ADMIN HOLIDAYS)
+        // =========================================================================
+        function normalizeCalendarOverrides(rawCal, legacySunOverrides) {
+            const result = {};
+            if (legacySunOverrides && typeof legacySunOverrides === 'object') {
+                Object.entries(legacySunOverrides).forEach(([d, mode]) => {
+                    result[d] = {
+                        type: mode === 'normal_day' ? 'normal_day' : 'sunday_holiday',
+                        label: mode === 'normal_day' ? 'HR Working Sunday' : 'Sunday Holiday'
+                    };
+                });
+            }
+            if (rawCal && typeof rawCal === 'object') {
+                Object.entries(rawCal).forEach(([d, val]) => {
+                    if (typeof val === 'string') {
+                        result[d] = { type: val, label: val === 'festival_holiday' ? 'Festival Holiday' : 'Holiday' };
+                    } else if (val && typeof val === 'object') {
+                        result[d] = {
+                            type: val.type || 'festival_holiday',
+                            label: val.label || (val.type === 'festival_holiday' ? 'Festival Holiday' : 'Holiday')
+                        };
+                    }
+                });
+            }
+            return result;
+        }
+
+        /**
+         * Determines whether a date is a Paid Holiday / Optional Off (and Full OT if worked).
+         * Returns: { isPaidHolidayOff: boolean, isFullOtIfWorked: boolean, isDeclaredHoliday: boolean, badgeLabel: string, type: string }
+         */
+        function getDatePolicyInfo(isoDate) {
+            const dayName = getWeekdayFromISO(isoDate);
+            const isSunday = dayName === 'Sunday';
+            const ov = globalConfig.calendarOverrides?.[isoDate];
+
+            if (ov) {
+                if (ov.type === 'festival_holiday') {
+                    return {
+                        isPaidHolidayOff: true,
+                        isFullOtIfWorked: true,
+                        isDeclaredHoliday: true,
+                        badgeLabel: ov.label || 'Festival Holiday',
+                        type: 'festival_holiday'
+                    };
+                }
+                if (ov.type === 'sunday_holiday') {
+                    return {
+                        isPaidHolidayOff: true,
+                        isFullOtIfWorked: true,
+                        isDeclaredHoliday: true,
+                        badgeLabel: ov.label || 'Sunday Holiday',
+                        type: 'sunday_holiday'
+                    };
+                }
+                if (ov.type === 'normal_day') {
+                    return {
+                        isPaidHolidayOff: false,
+                        isFullOtIfWorked: false,
+                        isDeclaredHoliday: false,
+                        badgeLabel: ov.label || 'Normal Working Day',
+                        type: 'normal_day'
+                    };
+                }
+            }
+
+            if (isSunday) {
+                if (globalConfig.sundayMode === 'normal_day') {
+                    return {
+                        isPaidHolidayOff: false,
+                        isFullOtIfWorked: false,
+                        isDeclaredHoliday: false,
+                        badgeLabel: 'Sunday (Working Day)',
+                        type: 'normal_day'
+                    };
+                }
+                return {
+                    isPaidHolidayOff: true,
+                    isFullOtIfWorked: true,
+                    isDeclaredHoliday: false,
+                    badgeLabel: 'Sunday Optional Off',
+                    type: 'sunday_optional'
+                };
+            }
+
+            return {
+                isPaidHolidayOff: false,
+                isFullOtIfWorked: false,
+                isDeclaredHoliday: false,
+                badgeLabel: 'Working Day',
+                type: 'normal_day'
+            };
+        }
+
+        // =========================================================================
+        // 5. OFFLINE-FIRST STORAGE & SYNC QUEUE ENGINE ('shift_ot_sync_queue')
         // =========================================================================
         function getSyncQueue() {
             try {
@@ -761,7 +956,6 @@
 
         function enqueueSyncOp(op) {
             const queue = getSyncQueue();
-            // Deduplicate pending operations for the same entity
             const filtered = queue.filter(item => !(item.table === op.table && item.recordKey === op.recordKey));
             filtered.push({
                 ...op,
@@ -862,12 +1056,31 @@
             const rows = await res.json();
             const row = rows.find(r => r.id === 'global') || rows[0];
             if (row && row.skill_rates) {
+                const hrMeta = row.skill_rates._hr_policies || {};
                 globalConfig = {
                     adminKey: row.admin_key || globalConfig.adminKey || '400814',
+                    sundayMode: hrMeta.sundayMode || globalConfig.sundayMode || 'full_ot',
+                    leaveCutMode: hrMeta.leaveCutMode || globalConfig.leaveCutMode || 'basic_cut',
+                    calendarOverrides: normalizeCalendarOverrides(hrMeta.calendarOverrides, hrMeta.sundayOverrides),
                     skillRates: normalizeSkillRates(row.skill_rates)
                 };
                 saveGlobalConfigLocal();
             }
+        }
+
+        function buildCloudConfigPayload() {
+            return {
+                id: 'global',
+                admin_key: globalConfig.adminKey,
+                skill_rates: {
+                    ...globalConfig.skillRates,
+                    _hr_policies: {
+                        sundayMode: globalConfig.sundayMode,
+                        leaveCutMode: globalConfig.leaveCutMode,
+                        calendarOverrides: globalConfig.calendarOverrides || {}
+                    }
+                }
+            };
         }
 
         async function runFullSync(silent = false) {
@@ -882,14 +1095,11 @@
             updateSyncStatusPill('syncing');
 
             try {
-                // 1. Push all queued offline operations first
                 const allPushed = await processPendingSyncQueue();
                 if (!allPushed) throw new Error('Partial queue failure');
 
-                // 2. Fetch latest global skill rates & admin key from Supabase
                 await pullGlobalConfigFromCloud();
 
-                // 3. Fetch latest user profile (including Admin promotions) & attendance logs
                 if (currentUser) {
                     const userRes = await fetch(`${SUPABASE_URL}/rest/v1/app_users?emp_id=eq.${encodeURIComponent(currentUser.empId)}&select=*`, {
                         method: 'GET',
@@ -906,7 +1116,6 @@
                                 saveSavedProfile(currentUser);
                             }
                         } else {
-                            // Ensure user exists in Supabase if created offline earlier
                             enqueueSyncOp({
                                 table: 'app_users',
                                 action: 'upsert',
@@ -915,7 +1124,7 @@
                                     emp_id: currentUser.empId,
                                     full_name: currentUser.name,
                                     skill_type: currentUser.skillType,
-                                    skill_rates: globalConfig.skillRates
+                                    skill_rates: buildCloudConfigPayload().skill_rates
                                 }
                             });
                             await processPendingSyncQueue();
@@ -958,7 +1167,7 @@
         }
 
         // =========================================================================
-        // 5. LOCALSTORAGE HELPERS
+        // 6. LOCALSTORAGE HELPERS
         // =========================================================================
         function normalizeSkillRates(rawRates) {
             const out = {};
@@ -979,6 +1188,9 @@
                     const parsed = JSON.parse(raw);
                     globalConfig = {
                         adminKey: parsed.adminKey || '400814',
+                        sundayMode: parsed.sundayMode || 'full_ot',
+                        leaveCutMode: parsed.leaveCutMode || 'basic_cut',
+                        calendarOverrides: normalizeCalendarOverrides(parsed.calendarOverrides, parsed.sundayOverrides),
                         skillRates: normalizeSkillRates(parsed.skillRates)
                     };
                 }
@@ -1029,7 +1241,7 @@
         }
 
         // =========================================================================
-        // 6. SCREEN 1: AUTHENTICATION (LOG IN vs. NEW ACCOUNT)
+        // 7. SCREEN 1: AUTHENTICATION (LOG IN vs. NEW ACCOUNT)
         // =========================================================================
         function switchAuthTab(mode) {
             authTabMode = mode;
@@ -1176,7 +1388,7 @@
                             emp_id: empId,
                             full_name: fullName,
                             skill_type: chosenSkill,
-                            skill_rates: globalConfig.skillRates
+                            skill_rates: buildCloudConfigPayload().skill_rates
                         }
                     });
 
@@ -1224,7 +1436,7 @@
         }
 
         // =========================================================================
-        // 7. SCREEN 2: DASHBOARD & 5-COLUMN TABLE RENDERING
+        // 8. SCREEN 2: DASHBOARD & 5-COLUMN TABLE RENDERING
         // =========================================================================
         function openDashboardView() {
             document.getElementById('loginScreen').classList.add('hidden');
@@ -1263,6 +1475,125 @@
             return DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()];
         }
 
+        /**
+         * Builds the merged monthly rows:
+         * - User's actual logged entries (Day, Night, Leave)
+         * - Plus automatic Paid Holiday / Off rows for Admin-declared Festival/Sunday Holidays
+         *   where the user did NOT come in for OT.
+         */
+        function getMergedMonthDisplayRows(monthPrefix) {
+            const userRows = userPartition.entries.filter(e => e.date.startsWith(monthPrefix));
+            const userDateSet = new Set(userRows.map(r => r.date));
+
+            const merged = userRows.map(r => ({ ...r, isAutoHoliday: false }));
+
+            Object.entries(globalConfig.calendarOverrides || {}).forEach(([isoDate, ov]) => {
+                if (
+                    isoDate.startsWith(monthPrefix) &&
+                    (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday') &&
+                    !userDateSet.has(isoDate)
+                ) {
+                    merged.push({
+                        id: `auto_holiday_${isoDate}`,
+                        date: isoDate,
+                        day: getWeekdayFromISO(isoDate),
+                        shift: 'Holiday',
+                        ot: 0,
+                        amount: 0,
+                        isAutoHoliday: true,
+                        holidayLabel: ov.label || 'Festival Holiday',
+                        holidayType: ov.type
+                    });
+                }
+            });
+
+            return merged.sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function calculateMonthlyPayrollSummary(rows, monthlyBasic, otRate) {
+            const oneDayBasic = monthlyBasic / 26;
+            const sundayMode = globalConfig.sundayMode || 'full_ot';
+            const leaveCutMode = globalConfig.leaveCutMode || 'basic_cut';
+
+            let rawOtHours = 0;
+            let chargeableLeaveDays = 0;
+            let optionalOffDaysCount = 0;
+            let holidayOrSundayWorkedCount = 0;
+
+            rows.forEach(r => {
+                if (r.isAutoHoliday) {
+                    optionalOffDaysCount += 1;
+                    return;
+                }
+                const policy = getDatePolicyInfo(r.date);
+                const isLeave = (r.shift || '').toLowerCase() === 'leave';
+
+                if (isLeave) {
+                    // If Sunday or Admin-declared Holiday is a Paid Holiday/Optional Off, NOTHING is deducted!
+                    if (policy.isPaidHolidayOff) {
+                        optionalOffDaysCount += 1;
+                    } else {
+                        chargeableLeaveDays += 1;
+                    }
+                } else {
+                    const otVal = parseFloat(r.ot) || 0;
+                    rawOtHours = Math.round((rawOtHours + otVal + Number.EPSILON) * 100) / 100;
+                    if (policy.isFullOtIfWorked && otVal > 0) {
+                        holidayOrSundayWorkedCount += 1;
+                    }
+                }
+            });
+
+            let compOffUsed = 0;
+            let otHoursCutForLeave = 0;
+            let payableOtHours = rawOtHours;
+            let basicSalaryCut = 0;
+
+            if (chargeableLeaveDays > 0) {
+                if (leaveCutMode === 'ot_cut') {
+                    // 1. Worked Sunday / Holiday acts as Comp-Off first (OT hours remain untouched!)
+                    compOffUsed = Math.min(chargeableLeaveDays, holidayOrSundayWorkedCount);
+                    const remainingLeaves = chargeableLeaveDays - compOffUsed;
+
+                    // 2. Remaining leaves deduct 8h per leave from OT hours; uncovered hours cut Basic Salary
+                    const otNeeded = remainingLeaves * 8;
+                    if (rawOtHours >= otNeeded) {
+                        otHoursCutForLeave = otNeeded;
+                        payableOtHours = Math.round((rawOtHours - otNeeded + Number.EPSILON) * 100) / 100;
+                        basicSalaryCut = 0;
+                    } else {
+                        otHoursCutForLeave = rawOtHours;
+                        payableOtHours = 0;
+                        const uncoveredHours = otNeeded - rawOtHours;
+                        basicSalaryCut = Math.round(((uncoveredHours / 8) * oneDayBasic + Number.EPSILON) * 100) / 100;
+                    }
+                } else {
+                    // Direct Basic Salary Cut: 1 day wage per working-day leave; OT hours stay 100% intact
+                    payableOtHours = rawOtHours;
+                    basicSalaryCut = Math.round((chargeableLeaveDays * oneDayBasic + Number.EPSILON) * 100) / 100;
+                }
+            }
+
+            const payableOtMoney = Math.round((payableOtHours * otRate + Number.EPSILON) * 100) / 100;
+            const netTotalPay = Math.round((monthlyBasic + payableOtMoney - basicSalaryCut + Number.EPSILON) * 100) / 100;
+
+            return {
+                oneDayBasic,
+                rawOtHours,
+                chargeableLeaveDays,
+                optionalOffDaysCount,
+                holidayOrSundayWorkedCount,
+                compOffUsed,
+                otHoursCutForLeave,
+                payableOtHours,
+                payableOtMoney,
+                basicSalaryCut,
+                netTotalPay,
+                sundayMode,
+                leaveCutMode
+            };
+        }
+
         function renderDashboard() {
             if (!currentUser) return;
 
@@ -1278,21 +1609,37 @@
 
             document.getElementById('currentMonthLabel').textContent = `${MONTHS_LONG[viewMonth]} ${viewYear}`;
             document.getElementById('cardHourlyRateSub').textContent = `@ ₹${otRate.toFixed(2)} / hr`;
-            document.getElementById('cardBasicSub').textContent = `Basic: ${formatInr(monthlyBasic)}`;
             document.getElementById('tableRatePill').textContent = `Rate: ₹${otRate.toFixed(2)}/hr`;
 
             const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-            const rows = userPartition.entries
-                .filter(e => e.date.startsWith(monthPrefix))
-                .sort((a, b) => a.date.localeCompare(b.date));
+            const rows = getMergedMonthDisplayRows(monthPrefix);
+            const summary = calculateMonthlyPayrollSummary(rows, monthlyBasic, otRate);
+
+            // Update HR Policy Banner on Dashboard
+            document.getElementById('activeSundayPolicyTag').textContent =
+                summary.sundayMode === 'normal_day' ? '☀ Sunday: Working Day' : '☀ Sunday: Optional Off / Full OT';
+
+            const monthHolidaysCount = Object.keys(globalConfig.calendarOverrides || {}).filter(d =>
+                d.startsWith(monthPrefix) &&
+                (globalConfig.calendarOverrides[d]?.type === 'festival_holiday' || globalConfig.calendarOverrides[d]?.type === 'sunday_holiday')
+            ).length;
+            const holTag = document.getElementById('activeHolidayCountTag');
+            if (monthHolidaysCount > 0) {
+                holTag.classList.remove('hidden');
+                holTag.textContent = `🎉 ${monthHolidaysCount} Admin Holiday${monthHolidaysCount > 1 ? 's' : ''}`;
+            } else {
+                holTag.classList.add('hidden');
+            }
+
+            document.getElementById('activeLeavePolicyTag').textContent =
+                summary.leaveCutMode === 'ot_cut' ? 'Leave: OT Cut (+Comp-Off)' : 'Leave: Basic Cut (-1d)';
 
             const tbody = document.getElementById('attendanceTableBody');
             const tfoot = document.getElementById('attendanceTableFoot');
             const emptyBox = document.getElementById('emptyStateBox');
 
             tbody.innerHTML = '';
-            let sumOtHours = 0;
-            let sumOtMoney = 0;
+            let workingDaysCount = 0;
 
             if (rows.length === 0) {
                 emptyBox.classList.remove('hidden');
@@ -1302,42 +1649,103 @@
                 tfoot.classList.remove('hidden');
 
                 rows.forEach((row, idx) => {
-                    const otHrs = parseFloat(row.ot) || 0;
-                    const rowAmt = Math.round((otHrs * otRate + Number.EPSILON) * 100) / 100;
+                    const policy = getDatePolicyInfo(row.date);
                     const dayStr = row.day || getWeekdayFromISO(row.date);
-                    const isNight = (row.shift || '').toLowerCase() === 'night';
                     const isSunday = dayStr === 'Sunday';
 
-                    sumOtHours = Math.round((sumOtHours + otHrs + Number.EPSILON) * 100) / 100;
-                    sumOtMoney = Math.round((sumOtMoney + rowAmt + Number.EPSILON) * 100) / 100;
+                    if (row.isAutoHoliday) {
+                        const tr = document.createElement('tr');
+                        tr.onclick = () => openEntryModalForDate(row.date);
+                        tr.className = 'bg-sky-50/80 hover:bg-sky-100 cursor-pointer transition-colors';
+                        tr.innerHTML = `
+                            <td class="excel-cell py-2.5 px-1 font-extrabold text-sky-950">${formatShortDate(row.date)}</td>
+                            <td class="excel-cell py-2.5 px-1"><span class="px-1.5 py-0.5 rounded bg-sky-200 text-sky-950 text-[10px] font-extrabold uppercase">OFF / FEST</span></td>
+                            <td class="excel-cell py-2.5 px-1 text-[11px] font-extrabold text-sky-800 truncate">${escapeHTML(row.holidayLabel)}</td>
+                            <td class="excel-cell py-2.5 px-1 font-bold ${isSunday ? 'text-red-600' : 'text-slate-700'} truncate">${escapeHTML(dayStr)}</td>
+                            <td class="excel-cell py-2.5 px-1 text-[11px] font-extrabold text-emerald-700">Paid Off (₹0)</td>
+                        `;
+                        tbody.appendChild(tr);
+                        return;
+                    }
+
+                    const isLeave = (row.shift || '').toLowerCase() === 'leave';
+                    const otHrs = isLeave ? 0 : (parseFloat(row.ot) || 0);
+                    const isNight = (row.shift || '').toLowerCase() === 'night';
+
+                    if (!isLeave) workingDaysCount += 1;
+
+                    let shiftBadgeHtml = `<span class="font-extrabold ${isNight ? 'text-indigo-700' : 'text-amber-700'}">${escapeHTML(row.shift)}</span>`;
+                    let otCellHtml = `<span class="font-extrabold ${otHrs > 0 ? 'text-amber-800' : 'text-slate-400'}">${formatHoursHm(otHrs)}</span>`;
+                    let amtCellHtml = `<span class="font-extrabold text-emerald-700">${formatInr(otHrs * otRate)}</span>`;
+
+                    if (isLeave) {
+                        if (policy.isPaidHolidayOff) {
+                            shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-200 text-sky-950 text-[10px] font-extrabold uppercase">PAID OFF</span>`;
+                            otCellHtml = `<span class="text-[11px] font-extrabold text-sky-800 truncate">${escapeHTML(policy.badgeLabel)}</span>`;
+                            amtCellHtml = `<span class="font-extrabold text-emerald-700">₹0 (No Cut)</span>`;
+                        } else {
+                            shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">LEAVE</span>`;
+                            otCellHtml = `<span class="text-[11px] font-extrabold text-red-600">${summary.leaveCutMode === 'ot_cut' ? '-8h / CompOff' : '-1 Day Wage'}</span>`;
+                            amtCellHtml = `<span class="font-extrabold text-red-600">${summary.leaveCutMode === 'basic_cut' ? '-' + formatInr(summary.oneDayBasic) : 'OT / CompOff'}</span>`;
+                        }
+                    } else if (policy.isFullOtIfWorked && otHrs > 0) {
+                        const tagLabel = policy.type === 'festival_holiday' ? 'FEST OT' : 'SUN OT';
+                        shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${tagLabel}</span>`;
+                    }
 
                     const tr = document.createElement('tr');
                     tr.onclick = () => openEntryModal(row.id);
-                    tr.className = `${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50'} hover:bg-yellow-50 active:bg-yellow-100 cursor-pointer transition-colors`;
+                    const rowBg = isLeave
+                        ? (policy.isPaidHolidayOff ? 'bg-sky-50/70' : 'bg-red-50/60')
+                        : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50');
+                    tr.className = `${rowBg} hover:bg-yellow-50 active:bg-yellow-100 cursor-pointer transition-colors`;
 
                     tr.innerHTML = `
                         <td class="excel-cell py-2.5 px-1 font-extrabold text-slate-900">${formatShortDate(row.date)}</td>
-                        <td class="excel-cell py-2.5 px-1 font-extrabold ${isNight ? 'text-indigo-700' : 'text-amber-700'}">${escapeHTML(row.shift)}</td>
-                        <td class="excel-cell py-2.5 px-1 font-extrabold ${otHrs > 0 ? 'text-amber-800' : 'text-slate-400'}">${formatHoursHm(otHrs)}</td>
+                        <td class="excel-cell py-2.5 px-1">${shiftBadgeHtml}</td>
+                        <td class="excel-cell py-2.5 px-1">${otCellHtml}</td>
                         <td class="excel-cell py-2.5 px-1 font-bold ${isSunday ? 'text-red-600' : 'text-slate-700'} truncate">${escapeHTML(dayStr)}</td>
-                        <td class="excel-cell py-2.5 px-1 font-extrabold text-emerald-700">${formatInr(rowAmt)}</td>
+                        <td class="excel-cell py-2.5 px-1">${amtCellHtml}</td>
                     `;
                     tbody.appendChild(tr);
                 });
             }
 
-            const estPay = Math.round((monthlyBasic + sumOtMoney + Number.EPSILON) * 100) / 100;
+            // Update 2x2 Summary Cards
+            document.getElementById('cardTotalOtHours').textContent = formatHoursHm(summary.payableOtHours);
+            if (summary.compOffUsed > 0 || summary.otHoursCutForLeave > 0) {
+                document.getElementById('cardTotalOtDec').textContent =
+                    `Raw: ${summary.rawOtHours.toFixed(1)}h • CompOff: ${summary.compOffUsed} • Cut: ${summary.otHoursCutForLeave.toFixed(1)}h`;
+            } else {
+                document.getElementById('cardTotalOtDec').textContent = `${summary.payableOtHours.toFixed(1)} hrs payable`;
+            }
 
-            document.getElementById('cardTotalOtHours').textContent = formatHoursHm(sumOtHours);
-            document.getElementById('cardTotalOtDec').textContent = `${sumOtHours.toFixed(1)} hrs logged`;
-            document.getElementById('cardTotalOtAmount').textContent = formatInr(sumOtMoney);
-            document.getElementById('cardWorkingDays').textContent = `${rows.length} ${rows.length === 1 ? 'Day' : 'Days'}`;
-            document.getElementById('cardEstimatedPay').textContent = formatInr(estPay);
+            document.getElementById('cardTotalOtAmount').textContent = formatInr(summary.payableOtMoney);
 
-            document.getElementById('footDays').textContent = `${rows.length} Days`;
-            document.getElementById('footOt').textContent = formatHoursHm(sumOtHours);
-            document.getElementById('footDec').textContent = `${sumOtHours.toFixed(1)}h`;
-            document.getElementById('footAmt').textContent = formatInr(sumOtMoney);
+            const leaveBox = document.getElementById('cardLeaveBox');
+            const leaveDedEl = document.getElementById('cardLeaveDeduction');
+            if (summary.basicSalaryCut > 0) {
+                leaveBox.className = 'bg-red-50 p-2.5 rounded-xl border border-red-300 shadow-xs';
+                leaveDedEl.className = 'mt-1 text-base font-extrabold text-red-600';
+                leaveDedEl.textContent = `-${formatInr(summary.basicSalaryCut)}`;
+            } else {
+                leaveBox.className = 'bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs';
+                leaveDedEl.className = 'mt-1 text-base font-extrabold text-slate-900';
+                leaveDedEl.textContent = summary.compOffUsed > 0 ? `₹0 (${summary.compOffUsed} Comp-Off)` : '₹0';
+            }
+            document.getElementById('cardLeaveSub').textContent =
+                `${summary.chargeableLeaveDays} Leave • ${summary.optionalOffDaysCount} Off • Basic: ${formatInr(monthlyBasic)}`;
+
+            document.getElementById('cardEstimatedPay').textContent = formatInr(summary.netTotalPay);
+            document.getElementById('cardPolicySub').textContent =
+                summary.basicSalaryCut > 0 ? `Basic + OT - ${formatInr(summary.basicSalaryCut)}` : `Basic + OT (${workingDaysCount}d worked)`;
+
+            document.getElementById('footDays').textContent = `${workingDaysCount}d / ${summary.chargeableLeaveDays}L`;
+            document.getElementById('footOt').textContent = formatHoursHm(summary.payableOtHours);
+            document.getElementById('footDec').textContent = `${summary.payableOtHours.toFixed(1)}h`;
+            document.getElementById('footAmt').textContent = summary.basicSalaryCut > 0
+                ? `${formatInr(summary.payableOtMoney)} (-${formatInr(summary.basicSalaryCut)})`
+                : formatInr(summary.payableOtMoney);
         }
 
         function changeMonth(delta) {
@@ -1353,7 +1761,7 @@
         }
 
         // =========================================================================
-        // 8. ENTRY MODAL: AUTO-WEEKDAY, 1-TAP PRESETS & 2-DAY STREAK
+        // 9. ENTRY MODAL: AUTO-WEEKDAY, 1-TAP PRESETS & 2-DAY STREAK
         // =========================================================================
         function formatISODate(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1375,7 +1783,102 @@
         function onEntryDateChange() {
             const iso = document.getElementById('entryDate').value;
             if (iso) {
-                updateWeekdayDisplay(getWeekdayFromISO(iso));
+                const dayName = getWeekdayFromISO(iso);
+                updateWeekdayDisplay(dayName);
+                refreshSundayAndLeaveNotices();
+                const currentShift = document.getElementById('entryShift').value;
+                if (currentShift !== 'Leave') {
+                    renderPunchPresetButtons(currentShift);
+                    recalcFromCustomTimes();
+                }
+            }
+        }
+
+        function refreshSundayAndLeaveNotices() {
+            const iso = document.getElementById('entryDate').value;
+            const shiftType = document.getElementById('entryShift').value;
+            const policy = getDatePolicyInfo(iso);
+            const sunNotice = document.getElementById('sundayStatusNotice');
+            const leaveNotice = document.getElementById('leaveModeNotice');
+            const presetsWrap = document.getElementById('punchPresetsWrapper');
+            const customWrap = document.getElementById('customTimesWrapper');
+            const previewCard = document.getElementById('entryPreviewCard');
+
+            if (policy.isPaidHolidayOff && shiftType !== 'Leave') {
+                sunNotice.classList.remove('hidden');
+                sunNotice.className = 'p-2.5 rounded-xl bg-sky-100 border border-sky-400 text-[11px] font-extrabold text-sky-950';
+                sunNotice.textContent = `🎉 ${policy.badgeLabel}: Optional Paid Off (₹0 cut if you stay home). Since you are logging work today, 100% of your worked hours count as OT!`;
+            } else if (getWeekdayFromISO(iso) === 'Sunday' && !policy.isPaidHolidayOff && shiftType !== 'Leave') {
+                sunNotice.classList.remove('hidden');
+                sunNotice.className = 'p-2.5 rounded-xl bg-blue-50 border border-blue-300 text-[11px] font-extrabold text-blue-900';
+                sunNotice.textContent = '🏭 HR Declared This Sunday as a Normal Working Day: Regular shift hours apply; only extra hours count as OT.';
+            } else {
+                sunNotice.classList.add('hidden');
+            }
+
+            if (shiftType === 'Leave') {
+                presetsWrap.classList.add('hidden');
+                customWrap.classList.add('hidden');
+                leaveNotice.classList.remove('hidden');
+
+                const rates = getCurrentRates();
+                const oneDayCut = Math.round(((rates.monthlyBasic / 26) + Number.EPSILON) * 100) / 100;
+
+                if (policy.isPaidHolidayOff) {
+                    leaveNotice.className = 'p-3 rounded-xl bg-sky-50 border border-sky-300 text-xs font-bold text-sky-950 space-y-1';
+                    leaveNotice.innerHTML = `
+                        <div class="uppercase text-[10px] tracking-wider text-sky-700">${escapeHTML(policy.badgeLabel)} — Paid Holiday / Optional Off</div>
+                        <div>• Sundays and Admin-declared Holidays are optional offs: <strong>₹0 salary deduction</strong> and <strong>0 OT hours cut</strong>.</div>
+                    `;
+                    previewCard.className = 'p-3.5 rounded-2xl bg-sky-50 border-2 border-sky-300 space-y-1 text-xs';
+                    document.getElementById('previewEntryLabel1').textContent = 'Attendance Status:';
+                    document.getElementById('previewEntryLabel1').className = 'font-bold text-sky-900';
+                    document.getElementById('previewEntryOtText').textContent = policy.badgeLabel;
+                    document.getElementById('previewEntryLabel2').textContent = 'Salary Impact:';
+                    document.getElementById('previewEntryLabel2').className = 'font-bold text-sky-900';
+                    document.getElementById('previewEntryAmtText').className = 'text-emerald-700 font-extrabold';
+                    document.getElementById('previewEntryAmtText').textContent = '₹0 Deduction (Paid Off)';
+                } else {
+                    leaveNotice.className = 'p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-900 space-y-1';
+                    if (globalConfig.leaveCutMode === 'ot_cut') {
+                        leaveNotice.innerHTML = `
+                            <div class="uppercase text-[10px] tracking-wider text-red-700">HR Leave Rule: Leaves Based on OT Hours</div>
+                            <div>• If you worked a <strong>Sunday or Festival Holiday</strong>, it counts as <strong>Comp-Off</strong> first and your OT hours remain unchanged.</div>
+                            <div>• Otherwise, <strong>8h 00m</strong> will be deducted from your earned OT hours (or <strong>-${formatInr(oneDayCut)}</strong> if OT hours are insufficient).</div>
+                        `;
+                    } else {
+                        leaveNotice.innerHTML = `
+                            <div class="uppercase text-[10px] tracking-wider text-red-700">HR Leave Rule: Basic Salary Cut</div>
+                            <div>• 1 Day Basic Wage (<strong>-${formatInr(oneDayCut)}</strong>) will be deducted from your monthly Basic Salary.</div>
+                            <div>• Your earned OT hours remain 100% untouched.</div>
+                        `;
+                    }
+
+                    previewCard.className = 'p-3.5 rounded-2xl bg-red-50 border-2 border-red-300 space-y-1 text-xs';
+                    document.getElementById('previewEntryLabel1').textContent = 'Attendance Status:';
+                    document.getElementById('previewEntryLabel1').className = 'font-bold text-red-900';
+                    document.getElementById('previewEntryOtText').textContent = '1 Working-Day Leave';
+                    document.getElementById('previewEntryLabel2').textContent = 'Policy Impact:';
+                    document.getElementById('previewEntryLabel2').className = 'font-bold text-red-900';
+                    document.getElementById('previewEntryAmtText').className = 'text-red-700 font-extrabold';
+                    document.getElementById('previewEntryAmtText').textContent = globalConfig.leaveCutMode === 'ot_cut'
+                        ? 'Holiday/Sun Comp-Off or -8h OT'
+                        : `-${formatInr(oneDayCut)} Basic Cut`;
+                }
+
+                document.getElementById('entryOtHours').value = 0;
+                document.getElementById('entryAmount').value = 0;
+            } else {
+                presetsWrap.classList.remove('hidden');
+                customWrap.classList.remove('hidden');
+                leaveNotice.classList.add('hidden');
+                previewCard.className = 'p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-1 text-xs';
+                document.getElementById('previewEntryLabel1').textContent = 'Calculated OT:';
+                document.getElementById('previewEntryLabel1').className = 'font-bold text-emerald-900';
+                document.getElementById('previewEntryLabel2').textContent = 'OT Amount:';
+                document.getElementById('previewEntryLabel2').className = 'font-bold text-emerald-900';
+                document.getElementById('previewEntryAmtText').className = 'text-emerald-700 font-extrabold';
+                updateEntryPreview();
             }
         }
 
@@ -1383,24 +1886,37 @@
             document.getElementById('entryShift').value = shiftType;
             const dayBtn = document.getElementById('shiftBtnDay');
             const nightBtn = document.getElementById('shiftBtnNight');
+            const leaveBtn = document.getElementById('shiftBtnLeave');
+
+            dayBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap';
+            nightBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap';
+            leaveBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-red-700 text-[11px] font-extrabold text-center transition btn-tap';
 
             if (shiftType === 'Day') {
-                dayBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-xs font-extrabold text-center transition btn-tap';
-                nightBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-extrabold text-center transition btn-tap';
+                dayBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-center transition btn-tap';
+            } else if (shiftType === 'Night') {
+                nightBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-indigo-600 text-white text-[11px] font-extrabold text-center transition btn-tap';
             } else {
-                nightBtn.className = 'py-2.5 px-3 rounded-xl border-2 border-slate-950 bg-indigo-600 text-white text-xs font-extrabold text-center transition btn-tap';
-                dayBtn.className = 'py-2.5 px-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-xs font-extrabold text-center transition btn-tap';
+                leaveBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-red-900 bg-red-600 text-white text-[11px] font-extrabold text-center transition btn-tap';
             }
 
-            renderPunchPresetButtons(shiftType);
+            if (shiftType !== 'Leave') {
+                renderPunchPresetButtons(shiftType);
+            }
+            refreshSundayAndLeaveNotices();
         }
 
         function renderPunchPresetButtons(shiftType) {
             const listEl = document.getElementById('punchPresetsList');
             const tagEl = document.getElementById('presetShiftTag');
-            const presets = COMPANY_PUNCH_PRESETS[shiftType] || COMPANY_PUNCH_PRESETS.Day;
+            const iso = document.getElementById('entryDate').value;
+            const policy = iso ? getDatePolicyInfo(iso) : { isFullOtIfWorked: false };
 
-            tagEl.textContent = shiftType === 'Night' ? 'Night Shift' : 'Day Shift';
+            const presets = policy.isFullOtIfWorked
+                ? [...COMPANY_PUNCH_PRESETS.HolidayFullOt, ...(COMPANY_PUNCH_PRESETS[shiftType] || COMPANY_PUNCH_PRESETS.Day)]
+                : (COMPANY_PUNCH_PRESETS[shiftType] || COMPANY_PUNCH_PRESETS.Day);
+
+            tagEl.textContent = policy.isFullOtIfWorked ? 'Holiday / Sunday Full OT' : (shiftType === 'Night' ? 'Night Shift' : 'Day Shift');
             listEl.innerHTML = '';
 
             presets.forEach(p => {
@@ -1422,7 +1938,9 @@
         }
 
         function detectTwoDayStreak() {
-            const sorted = [...userPartition.entries].sort((a, b) => a.date.localeCompare(b.date));
+            const sorted = [...userPartition.entries]
+                .filter(e => (e.shift || '').toLowerCase() !== 'leave')
+                .sort((a, b) => a.date.localeCompare(b.date));
             if (sorted.length < 2) return null;
             const a = sorted[sorted.length - 1];
             const b = sorted[sorted.length - 2];
@@ -1434,6 +1952,9 @@
 
         function applyStreakSuggestion() {
             if (!streakSuggestion) return;
+            if (document.getElementById('entryShift').value === 'Leave') {
+                selectEntryShift('Day');
+            }
             document.getElementById('entryInTime').value = streakSuggestion.inTime;
             document.getElementById('entryOutTime').value = streakSuggestion.outTime;
             document.getElementById('entryOtHours').value = streakSuggestion.ot;
@@ -1442,6 +1963,7 @@
         }
 
         function recalcFromCustomTimes() {
+            if (document.getElementById('entryShift').value === 'Leave') return;
             const inVal = document.getElementById('entryInTime').value;
             const outVal = document.getElementById('entryOutTime').value;
             if (!inVal || !outVal) return;
@@ -1452,17 +1974,28 @@
             let outMins = outH * 60 + outM;
             if (outMins <= inMins) outMins += 24 * 60;
 
-            const extraMins = (outMins - inMins) - (8 * 60 + 45);
-            if (extraMins <= 0) {
-                document.getElementById('entryOtHours').value = 0;
-            } else {
-                const slabs = Math.floor((extraMins + 10) / 30);
+            const totalWorkedMins = outMins - inMins;
+            const iso = document.getElementById('entryDate').value;
+            const policy = iso ? getDatePolicyInfo(iso) : { isFullOtIfWorked: false };
+
+            if (policy.isFullOtIfWorked) {
+                // Sunday / Festival Holiday Full OT Day: all worked hours count as OT
+                const slabs = Math.floor((totalWorkedMins + 10) / 30);
                 document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
+            } else {
+                const extraMins = totalWorkedMins - (8 * 60 + 45);
+                if (extraMins <= 0) {
+                    document.getElementById('entryOtHours').value = 0;
+                } else {
+                    const slabs = Math.floor((extraMins + 10) / 30);
+                    document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
+                }
             }
             updateEntryPreview();
         }
 
         function updateEntryPreview() {
+            if (document.getElementById('entryShift').value === 'Leave') return;
             const otHrs = parseFloat(document.getElementById('entryOtHours').value) || 0;
             const rate = getCurrentRates().otRate;
             const amt = Math.round((otHrs * rate + Number.EPSILON) * 100) / 100;
@@ -1472,7 +2005,11 @@
             document.getElementById('previewEntryAmtText').textContent = `${otHrs.toFixed(1)} × ₹${rate.toFixed(2)} = ${formatInr(amt)}`;
         }
 
-        function openEntryModal(editId = null) {
+        function openEntryModalForDate(isoDate) {
+            openEntryModal(null, isoDate);
+        }
+
+        function openEntryModal(editId = null, prefillIsoDate = null) {
             const modal = document.getElementById('entryModal');
             const title = document.getElementById('entryModalTitle');
             const delBtn = document.getElementById('deleteEntryBtn');
@@ -1488,12 +2025,13 @@
                 document.getElementById('entryId').value = entry.id;
                 document.getElementById('entryDate').value = entry.date;
                 updateWeekdayDisplay(entry.day || getWeekdayFromISO(entry.date));
-                selectEntryShift(entry.shift === 'Night' ? 'Night' : 'Day');
+                const shiftNorm = entry.shift === 'Leave' ? 'Leave' : (entry.shift === 'Night' ? 'Night' : 'Day');
+                selectEntryShift(shiftNorm);
                 document.getElementById('entryInTime').value = entry.inTime || '';
                 document.getElementById('entryOutTime').value = entry.outTime || '';
                 document.getElementById('entryOtHours').value = entry.ot;
             } else {
-                title.textContent = "Add Today's OT";
+                title.textContent = "Add Today's OT / Leave";
                 delBtn.classList.add('hidden');
                 document.getElementById('entryId').value = '';
 
@@ -1501,15 +2039,16 @@
                 const defaultDate = (now.getFullYear() === viewYear && now.getMonth() === viewMonth)
                     ? now
                     : new Date(viewYear, viewMonth, 1);
-                const iso = formatISODate(defaultDate);
+                const iso = prefillIsoDate || formatISODate(defaultDate);
                 document.getElementById('entryDate').value = iso;
                 updateWeekdayDisplay(getWeekdayFromISO(iso));
 
                 const autoShift = (now.getHours() >= 7 && now.getHours() < 19) ? 'Day' : 'Night';
                 selectEntryShift(autoShift);
 
+                const policy = getDatePolicyInfo(iso);
                 streakSuggestion = detectTwoDayStreak();
-                if (streakSuggestion) {
+                if (streakSuggestion && !policy.isFullOtIfWorked) {
                     streakBanner.classList.remove('hidden');
                     document.getElementById('streakText').textContent =
                         `${formatHoursHm(streakSuggestion.ot)} (${streakSuggestion.ot.toFixed(1)} hrs)${streakSuggestion.inTime ? ` • ${streakSuggestion.inTime} → ${streakSuggestion.outTime}` : ''}`;
@@ -1518,14 +2057,16 @@
                     document.getElementById('entryOtHours').value = streakSuggestion.ot;
                 } else {
                     streakBanner.classList.add('hidden');
-                    const firstPreset = COMPANY_PUNCH_PRESETS[autoShift][0];
+                    const firstPreset = policy.isFullOtIfWorked
+                        ? COMPANY_PUNCH_PRESETS.HolidayFullOt[0]
+                        : COMPANY_PUNCH_PRESETS[autoShift][0];
                     document.getElementById('entryInTime').value = firstPreset.inTime;
                     document.getElementById('entryOutTime').value = firstPreset.outTime;
                     document.getElementById('entryOtHours').value = firstPreset.ot;
                 }
             }
 
-            updateEntryPreview();
+            refreshSundayAndLeaveNotices();
             modal.classList.remove('hidden');
         }
 
@@ -1539,10 +2080,11 @@
             const date = document.getElementById('entryDate').value;
             const day = document.getElementById('entryDayName').value || getWeekdayFromISO(date);
             const shift = document.getElementById('entryShift').value;
-            const inTime = document.getElementById('entryInTime').value;
-            const outTime = document.getElementById('entryOutTime').value;
-            const ot = parseFloat(document.getElementById('entryOtHours').value) || 0;
-            const amount = parseFloat(document.getElementById('entryAmount').value) || 0;
+            const isLeave = shift === 'Leave';
+            const inTime = isLeave ? '' : document.getElementById('entryInTime').value;
+            const outTime = isLeave ? '' : document.getElementById('entryOutTime').value;
+            const ot = isLeave ? 0 : (parseFloat(document.getElementById('entryOtHours').value) || 0);
+            const amount = isLeave ? 0 : (parseFloat(document.getElementById('entryAmount').value) || 0);
 
             if (!date) return;
 
@@ -1601,7 +2143,7 @@
                 table: 'attendance_logs',
                 action: 'delete',
                 recordKey: id,
-                payload: null
+                payload: { id }
             });
 
             closeEntryModal();
@@ -1609,23 +2151,18 @@
 
             if (navigator.onLine) {
                 await runFullSync(true);
-                showToast('Deleted & synced!');
+                showToast('Entry deleted & synced');
             } else {
-                showToast('Deleted offline — queued for sync');
+                showToast('Deleted locally — will sync when online');
             }
         }
 
         // =========================================================================
-        // 9. SETTINGS MODAL (USER PROFILE vs. PASSWORD-PROTECTED ADMIN CONTROL)
+        // 10. SETTINGS MODAL: USER PROFILE vs. ADMIN CONTROL
         // =========================================================================
         function openSettingsModal() {
-            isAdminUnlocked = false;
-            document.getElementById('adminKeyInput').value = '';
-            document.getElementById('adminKeyError').classList.add('hidden');
-            document.getElementById('adminLockGate').classList.remove('hidden');
-            document.getElementById('adminUnlockedBody').classList.add('hidden');
-
             switchSettingsTab('user');
+            populateUserSettingsPane();
             document.getElementById('settingsModal').classList.remove('hidden');
         }
 
@@ -1634,38 +2171,53 @@
         }
 
         function switchSettingsTab(tab) {
-            const uBtn = document.getElementById('setTabUserBtn');
-            const aBtn = document.getElementById('setTabAdminBtn');
-            const uPane = document.getElementById('settingsUserPane');
-            const aPane = document.getElementById('settingsAdminPane');
+            const userBtn = document.getElementById('setTabUserBtn');
+            const adminBtn = document.getElementById('setTabAdminBtn');
+            const userPane = document.getElementById('settingsUserPane');
+            const adminPane = document.getElementById('settingsAdminPane');
 
             if (tab === 'user') {
-                uBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-yellow-400 text-slate-950 transition btn-tap';
-                aBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition btn-tap';
-                uPane.classList.remove('hidden');
-                aPane.classList.add('hidden');
-                populateUserSettingsPane();
+                userBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-yellow-400 text-slate-950 transition btn-tap';
+                adminBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition btn-tap';
+                userPane.classList.remove('hidden');
+                adminPane.classList.add('hidden');
             } else {
-                aBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-yellow-400 text-slate-950 transition btn-tap';
-                uBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition btn-tap';
-                aPane.classList.remove('hidden');
-                uPane.classList.add('hidden');
+                adminBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold bg-yellow-400 text-slate-950 transition btn-tap';
+                userBtn.className = 'py-2 px-3 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition btn-tap';
+                adminPane.classList.remove('hidden');
+                userPane.classList.add('hidden');
+
+                if (isAdminUnlocked) {
+                    document.getElementById('adminLockGate').classList.add('hidden');
+                    document.getElementById('adminUnlockedBody').classList.remove('hidden');
+                    renderAdminHrPolicyControls();
+                    renderAdminSalaryEditor();
+                    refreshAdminUsersList();
+                } else {
+                    document.getElementById('adminLockGate').classList.remove('hidden');
+                    document.getElementById('adminUnlockedBody').classList.add('hidden');
+                    document.getElementById('adminKeyInput').value = '';
+                    document.getElementById('adminKeyError').classList.add('hidden');
+                }
             }
         }
 
         function populateUserSettingsPane() {
             if (!currentUser) return;
             const skillKey = currentUser.skillType || 'high_skilled';
+            const rates = getCurrentRates();
             document.getElementById('setUserNameId').textContent = `${currentUser.name} (${currentUser.empId})`;
             document.getElementById('setUserSkillBadge').textContent = SKILL_LABELS[skillKey] || 'High Skilled';
             document.getElementById('setSelfSkillSelect').value = skillKey;
-            previewSelfSkillChange();
+            document.getElementById('setSelfRateReadout').textContent =
+                `₹${rates.monthlyBasic.toLocaleString('en-IN')} • ₹${rates.otRate.toFixed(2)}/hr`;
         }
 
         function previewSelfSkillChange() {
             const chosen = document.getElementById('setSelfSkillSelect').value;
             const r = globalConfig.skillRates[chosen] || DEFAULT_SKILL_RATES[chosen];
-            document.getElementById('setSelfRateReadout').textContent = `₹${r.monthlyBasic.toLocaleString('en-IN')} • ₹${r.otRate.toFixed(2)}/hr`;
+            document.getElementById('setSelfRateReadout').textContent =
+                `₹${r.monthlyBasic.toLocaleString('en-IN')} • ₹${r.otRate.toFixed(2)}/hr`;
         }
 
         async function saveSelfSkillType() {
@@ -1673,13 +2225,6 @@
             const newSkill = document.getElementById('setSelfSkillSelect').value;
             currentUser.skillType = newSkill;
             userPartition.skillType = newSkill;
-
-            const newRate = getCurrentRates().otRate;
-            userPartition.entries = userPartition.entries.map(ent => ({
-                ...ent,
-                amount: Math.round(((parseFloat(ent.ot) || 0) * newRate + Number.EPSILON) * 100) / 100
-            }));
-
             localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
             saveSavedProfile(currentUser);
             saveUserPartitionLocal();
@@ -1692,7 +2237,7 @@
                     emp_id: currentUser.empId,
                     full_name: currentUser.name,
                     skill_type: newSkill,
-                    skill_rates: globalConfig.skillRates
+                    skill_rates: buildCloudConfigPayload().skill_rates
                 }
             });
 
@@ -1716,10 +2261,127 @@
                 errEl.classList.add('hidden');
                 document.getElementById('adminLockGate').classList.add('hidden');
                 document.getElementById('adminUnlockedBody').classList.remove('hidden');
+                renderAdminHrPolicyControls();
                 renderAdminSalaryEditor();
                 refreshAdminUsersList();
             } else {
                 errEl.classList.remove('hidden');
+            }
+        }
+
+        function renderAdminHrPolicyControls() {
+            const sunFullBtn = document.getElementById('adminSunFullOtBtn');
+            const sunNormBtn = document.getElementById('adminSunNormalBtn');
+            const leaveBasicBtn = document.getElementById('adminLeaveBasicCutBtn');
+            const leaveOtBtn = document.getElementById('adminLeaveOtCutBtn');
+
+            if (globalConfig.sundayMode === 'normal_day') {
+                sunNormBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold transition btn-tap';
+                sunFullBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold transition btn-tap';
+            } else {
+                sunFullBtn.className = 'py-2 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold transition btn-tap';
+                sunNormBtn.className = 'py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold transition btn-tap';
+            }
+
+            if (globalConfig.leaveCutMode === 'ot_cut') {
+                leaveOtBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-left transition btn-tap';
+                leaveBasicBtn.className = 'py-2.5 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold text-left transition btn-tap';
+            } else {
+                leaveBasicBtn.className = 'py-2.5 px-2.5 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-left transition btn-tap';
+                leaveOtBtn.className = 'py-2.5 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-[11px] font-extrabold text-left transition btn-tap';
+            }
+
+            const listEl = document.getElementById('adminHolidayDatesList');
+            listEl.innerHTML = '';
+            const entries = Object.entries(globalConfig.calendarOverrides || {}).sort((a, b) => a[0].localeCompare(b[0]));
+
+            if (entries.length === 0) {
+                listEl.innerHTML = '<div class="text-[10px] text-slate-400 font-semibold py-1">No Festival Holidays or Overrides added yet.</div>';
+                return;
+            }
+
+            entries.forEach(([dateStr, info]) => {
+                const dayName = getWeekdayFromISO(dateStr);
+                const chip = document.createElement('div');
+                const badgeColor = info.type === 'festival_holiday'
+                    ? 'bg-sky-100 border-sky-300 text-sky-950'
+                    : (info.type === 'sunday_holiday' ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-slate-100 border-slate-300 text-slate-800');
+                const typeText = info.type === 'festival_holiday'
+                    ? 'Festival Holiday'
+                    : (info.type === 'sunday_holiday' ? 'Sunday Holiday' : 'Normal Working Day');
+
+                chip.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold ${badgeColor}`;
+                chip.innerHTML = `
+                    <div class="truncate">
+                        <span>${dateStr} (${dayName.slice(0, 3)})</span> • <span>${escapeHTML(info.label)}</span>
+                        <span class="opacity-75 text-[10px]">[${typeText}]</span>
+                    </div>
+                    <button type="button" onclick="removeAdminCalendarDay('${dateStr}')" class="text-red-600 font-black px-1">✕</button>
+                `;
+                listEl.appendChild(chip);
+            });
+        }
+
+        function setAdminSundayMode(mode) {
+            globalConfig.sundayMode = mode;
+            renderAdminHrPolicyControls();
+        }
+
+        function setAdminLeaveCutMode(mode) {
+            globalConfig.leaveCutMode = mode;
+            renderAdminHrPolicyControls();
+        }
+
+        function addAdminCalendarDay() {
+            const d = document.getElementById('adminHolidayDate').value;
+            const t = document.getElementById('adminHolidayType').value;
+            const rawLabel = document.getElementById('adminHolidayLabel').value.trim();
+
+            if (!d) {
+                showToast('Please select a date first');
+                return;
+            }
+
+            const defaultLabels = {
+                festival_holiday: 'Festival Holiday',
+                sunday_holiday: 'Sunday Holiday',
+                normal_day: 'Working Day'
+            };
+
+            if (!globalConfig.calendarOverrides) globalConfig.calendarOverrides = {};
+            globalConfig.calendarOverrides[d] = {
+                type: t,
+                label: rawLabel || defaultLabels[t] || 'Holiday'
+            };
+
+            document.getElementById('adminHolidayDate').value = '';
+            document.getElementById('adminHolidayLabel').value = '';
+            renderAdminHrPolicyControls();
+            showToast(`Added ${d} — click "Save & Sync Holidays & HR Policies" below`);
+        }
+
+        function removeAdminCalendarDay(dateStr) {
+            if (globalConfig.calendarOverrides) {
+                delete globalConfig.calendarOverrides[dateStr];
+                renderAdminHrPolicyControls();
+            }
+        }
+
+        async function saveAdminHrPolicies() {
+            saveGlobalConfigLocal();
+            enqueueSyncOp({
+                table: 'app_config',
+                action: 'upsert',
+                recordKey: 'global',
+                payload: buildCloudConfigPayload()
+            });
+            renderDashboard();
+
+            if (navigator.onLine) {
+                await runFullSync(true);
+                showToast('Holidays & HR policies saved & synced!');
+            } else {
+                showToast('Holidays & HR policies saved locally — queued for sync');
             }
         }
 
@@ -1767,11 +2429,7 @@
                 table: 'app_config',
                 action: 'upsert',
                 recordKey: 'global',
-                payload: {
-                    id: 'global',
-                    admin_key: globalConfig.adminKey,
-                    skill_rates: globalConfig.skillRates
-                }
+                payload: buildCloudConfigPayload()
             });
 
             renderDashboard();
@@ -1867,7 +2525,7 @@
                     emp_id: empId,
                     full_name: fullName,
                     skill_type: newSkill,
-                    skill_rates: globalConfig.skillRates
+                    skill_rates: buildCloudConfigPayload().skill_rates
                 }
             });
 
@@ -1893,11 +2551,7 @@
                 table: 'app_config',
                 action: 'upsert',
                 recordKey: 'global',
-                payload: {
-                    id: 'global',
-                    admin_key: newKey,
-                    skill_rates: globalConfig.skillRates
-                }
+                payload: buildCloudConfigPayload()
             });
 
             if (navigator.onLine) {
@@ -1909,13 +2563,11 @@
         }
 
         // =========================================================================
-        // 10. CSV EXPORT, JSON BACKUP & WHATSAPP COPY
+        // 11. CSV EXPORT, JSON BACKUP & WHATSAPP COPY
         // =========================================================================
         function getActiveMonthRows() {
             const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
-            return userPartition.entries
-                .filter(e => e.date.startsWith(prefix))
-                .sort((a, b) => a.date.localeCompare(b.date));
+            return getMergedMonthDisplayRows(prefix);
         }
 
         function exportMonthCSV() {
@@ -1926,24 +2578,36 @@
             }
             const rates = getCurrentRates();
             const skillName = SKILL_LABELS[currentUser.skillType] || 'High Skilled';
+            const summary = calculateMonthlyPayrollSummary(rows, rates.monthlyBasic, rates.otRate);
 
             const lines = [
                 [`Name: ${currentUser.name}`, `ID: ${currentUser.empId}`, `Skill: ${skillName}`, `Basic: ${rates.monthlyBasic}`, `OT Rate: ${rates.otRate}/hr`],
                 ['Date', 'Shift', 'OT', 'Day', 'Amount']
             ];
 
-            let totOt = 0;
-            let totAmt = 0;
             rows.forEach(r => {
-                const ot = parseFloat(r.ot) || 0;
-                const amt = Math.round((ot * rates.otRate + Number.EPSILON) * 100) / 100;
-                totOt = Math.round((totOt + ot + Number.EPSILON) * 100) / 100;
-                totAmt = Math.round((totAmt + amt + Number.EPSILON) * 100) / 100;
-                lines.push([formatShortDate(r.date), r.shift, formatHoursHm(ot), r.day || getWeekdayFromISO(r.date), amt]);
+                if (r.isAutoHoliday) {
+                    lines.push([formatShortDate(r.date), 'Paid Holiday', r.holidayLabel, r.day || getWeekdayFromISO(r.date), 0]);
+                    return;
+                }
+                const policy = getDatePolicyInfo(r.date);
+                const isLeave = (r.shift || '').toLowerCase() === 'leave';
+                const ot = isLeave ? 0 : (parseFloat(r.ot) || 0);
+                const amt = isLeave
+                    ? (policy.isPaidHolidayOff ? 0 : (summary.leaveCutMode === 'basic_cut' ? -Math.round((summary.oneDayBasic + Number.EPSILON) * 100) / 100 : 0))
+                    : Math.round((ot * rates.otRate + Number.EPSILON) * 100) / 100;
+                lines.push([
+                    formatShortDate(r.date),
+                    r.shift,
+                    isLeave ? (policy.isPaidHolidayOff ? policy.badgeLabel : 'LEAVE') : formatHoursHm(ot),
+                    r.day || getWeekdayFromISO(r.date),
+                    amt
+                ]);
             });
 
-            lines.push(['TOTAL OT', '', `${formatHoursHm(totOt)} (${totOt.toFixed(1)}h)`, '', totAmt]);
-            lines.push(['BASIC + OT PAY', '', '', '', rates.monthlyBasic + totAmt]);
+            lines.push(['PAYABLE OT', '', `${formatHoursHm(summary.payableOtHours)} (${summary.payableOtHours.toFixed(1)}h)`, `CompOff: ${summary.compOffUsed}`, summary.payableOtMoney]);
+            lines.push(['LEAVE DEDUCTION', '', `${summary.chargeableLeaveDays} Leaves`, '', -summary.basicSalaryCut]);
+            lines.push(['NET ESTIMATED PAY', '', '', '', summary.netTotalPay]);
 
             const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -1985,9 +2649,8 @@
             }
             const rates = getCurrentRates();
             const skillName = SKILL_LABELS[currentUser.skillType] || 'High Skilled';
+            const summary = calculateMonthlyPayrollSummary(rows, rates.monthlyBasic, rates.otRate);
 
-            let totOt = 0;
-            let totAmt = 0;
             const out = [
                 `*Attendance & OT — ${MONTHS_LONG[viewMonth]} ${viewYear}*`,
                 `Name: ${currentUser.name} (${currentUser.empId}) | ${skillName}`,
@@ -1996,17 +2659,25 @@
             ];
 
             rows.forEach(r => {
-                const ot = parseFloat(r.ot) || 0;
-                const amt = Math.round((ot * rates.otRate + Number.EPSILON) * 100) / 100;
-                totOt = Math.round((totOt + ot + Number.EPSILON) * 100) / 100;
-                totAmt = Math.round((totAmt + amt + Number.EPSILON) * 100) / 100;
-                out.push(`${formatShortDate(r.date)} | ${r.shift} | ${formatHoursHm(ot)} | ${r.day || getWeekdayFromISO(r.date)} | ${formatInr(amt)}`);
+                if (r.isAutoHoliday) {
+                    out.push(`${formatShortDate(r.date)} | Holiday | ${r.holidayLabel} | ${r.day || getWeekdayFromISO(r.date)} | Paid Off`);
+                    return;
+                }
+                const policy = getDatePolicyInfo(r.date);
+                const isLeave = (r.shift || '').toLowerCase() === 'leave';
+                const ot = isLeave ? 0 : (parseFloat(r.ot) || 0);
+                const amt = isLeave
+                    ? (policy.isPaidHolidayOff ? 'Paid Off' : (summary.leaveCutMode === 'basic_cut' ? `-${formatInr(summary.oneDayBasic)}` : 'CompOff/OT'))
+                    : formatInr(ot * rates.otRate);
+                out.push(`${formatShortDate(r.date)} | ${r.shift} | ${isLeave ? (policy.isPaidHolidayOff ? 'OFF' : 'LEAVE') : formatHoursHm(ot)} | ${r.day || getWeekdayFromISO(r.date)} | ${amt}`);
             });
 
             out.push(`----------------------------------`);
-            out.push(`Total OT: ${formatHoursHm(totOt)} (${totOt.toFixed(1)} hrs)`);
-            out.push(`OT Amount: ${formatInr(totAmt)}`);
-            out.push(`Basic + OT Pay: ${formatInr(rates.monthlyBasic + totAmt)}`);
+            out.push(`Payable OT: ${formatHoursHm(summary.payableOtHours)} (${summary.payableOtHours.toFixed(1)} hrs)`);
+            out.push(`OT Amount: ${formatInr(summary.payableOtMoney)}`);
+            if (summary.compOffUsed > 0) out.push(`Holiday/Sun Comp-Off Applied: ${summary.compOffUsed} day(s)`);
+            if (summary.basicSalaryCut > 0) out.push(`Leave Salary Cut: -${formatInr(summary.basicSalaryCut)}`);
+            out.push(`Net Estimated Pay: ${formatInr(summary.netTotalPay)}`);
 
             const ta = document.createElement('textarea');
             ta.value = out.join('\n');
@@ -2024,7 +2695,7 @@
         }
 
         // =========================================================================
-        // 11. INSTALL GUIDE MODAL & TOAST HELPERS
+        // 12. INSTALL GUIDE MODAL & TOAST HELPERS
         // =========================================================================
         function openInstallModal() {
             document.getElementById('installModal').classList.remove('hidden');
