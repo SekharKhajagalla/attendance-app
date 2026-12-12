@@ -754,14 +754,16 @@
 
         const COMPANY_PUNCH_PRESETS = {
             Day: [
-                { label: 'Day Shift 12h (7:00 AM → 7:00 PM • 4h OT)', inTime: '07:00', outTime: '19:00', ot: 4.0 },
+                { label: 'Day Shift 12h (7:00 AM → 7:00 PM • 3h OT)', inTime: '07:00', outTime: '19:00', ot: 3.0 },
                 { label: 'Day Shift 11.5h (7:00 AM → 7:05 PM • 3.5h OT)', inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { label: 'Day Shift +1.5h OT (9:00 AM → 7:05 PM • 1.5h OT)', inTime: '09:00', outTime: '19:05', ot: 1.5 },
                 { label: 'Day Shift +1h OT (9:00 AM → 7:00 PM • 1h OT)', inTime: '09:00', outTime: '19:00', ot: 1.0 },
                 { label: 'Day Shift 8h Regular (9:00 AM → 5:45 PM • 0h OT)', inTime: '09:00', outTime: '17:45', ot: 0.0 }
             ],
             Night: [
-                { label: 'Night Shift 12h (7:00 PM → 7:00 AM • 4h OT)', inTime: '19:00', outTime: '07:00', ot: 4.0 },
+                { label: 'Night Shift 12h (7:00 PM → 7:00 AM • 3h OT)', inTime: '19:00', outTime: '07:00', ot: 3.0 },
                 { label: 'Night Shift 11.5h (7:00 PM → 7:05 AM • 3.5h OT)', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { label: 'Night Shift +1.5h OT (9:00 PM → 7:05 AM • 1.5h OT)', inTime: '21:00', outTime: '07:05', ot: 1.5 },
                 { label: 'Night Shift +1h OT (9:00 PM → 7:00 AM • 1h OT)', inTime: '21:00', outTime: '07:00', ot: 1.0 },
                 { label: 'Night Shift 8h Regular (9:00 PM → 5:45 AM • 0h OT)', inTime: '21:00', outTime: '05:45', ot: 0.0 }
             ],
@@ -840,7 +842,9 @@
 
             openAuthView();
             if (navigator.onLine) {
-                pullGlobalConfigFromCloud().catch(() => {});
+                pullGlobalConfigFromCloud().then(() => {
+                    syncAuthSkillDropdownLabels();
+                }).catch(() => {});
             }
         });
 
@@ -1269,6 +1273,7 @@
                     skillRates: normalizeSkillRates(row.skill_rates)
                 };
                 saveGlobalConfigLocal();
+                syncAuthSkillDropdownLabels();
             }
         }
 
@@ -1410,10 +1415,26 @@
                     };
                 }
             } catch (e) {}
+            syncAuthSkillDropdownLabels();
         }
 
         function saveGlobalConfigLocal() {
             localStorage.setItem(KEY_GLOBAL_CONFIG, JSON.stringify(globalConfig));
+            syncAuthSkillDropdownLabels();
+        }
+
+        function syncAuthSkillDropdownLabels() {
+            const selectEl = document.getElementById('authSkillType');
+            if (!selectEl) return;
+            Array.from(selectEl.options).forEach(opt => {
+                const key = opt.value;
+                const rateObj = globalConfig.skillRates[key] || DEFAULT_SKILL_RATES[key];
+                const labelBase = SKILL_LABELS[key] || key;
+                if (rateObj) {
+                    opt.textContent = `${labelBase} (₹${rateObj.monthlyBasic.toLocaleString('en-IN')})`;
+                }
+            });
+            updateSignupRatePreview();
         }
 
         function loadUserPartitionLocal(empId) {
@@ -1483,7 +1504,10 @@
                 skillSection.classList.remove('hidden');
                 subtitle.innerHTML = 'First time here? Enter your <strong>Full Name</strong>, <strong>6-Digit ID</strong>, and <strong>Skill Type</strong>.';
                 submitBtn.textContent = 'Create Account & Open →';
-                updateSignupRatePreview();
+                syncAuthSkillDropdownLabels();
+                if (navigator.onLine) {
+                    pullGlobalConfigFromCloud().catch(() => {});
+                }
             }
         }
 
@@ -2142,11 +2166,11 @@
                 const slabs = Math.floor((totalWorkedMins + 10) / 30);
                 document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
             } else {
-                const extraMins = totalWorkedMins - (8 * 60 + 45);
+                const extraMins = totalWorkedMins - (9 * 60);
                 if (extraMins <= 0) {
                     document.getElementById('entryOtHours').value = 0;
                 } else {
-                    const slabs = Math.floor((extraMins + 10) / 30);
+                    const slabs = Math.floor((extraMins + 25) / 30);
                     document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
                 }
             }
