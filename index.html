@@ -229,9 +229,14 @@
                 <button type="button" onclick="changeMonth(-1)" class="px-3 py-1 rounded-lg hover:bg-slate-700 text-white font-extrabold text-sm btn-tap" aria-label="Previous Month">
                     ◀
                 </button>
-                <span id="currentMonthLabel" class="text-sm font-extrabold tracking-wide text-yellow-300">
-                    December 2026
-                </span>
+                <div class="flex items-center gap-2">
+                    <span id="currentMonthLabel" class="text-sm font-extrabold tracking-wide text-yellow-300">
+                        December 2026
+                    </span>
+                    <span id="calendarHorizonBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-300 border border-slate-600">
+                        2-Yr Auto Calendar
+                    </span>
+                </div>
                 <button type="button" onclick="changeMonth(1)" class="px-3 py-1 rounded-lg hover:bg-slate-700 text-white font-extrabold text-sm btn-tap" aria-label="Next Month">
                     ▶
                 </button>
@@ -293,7 +298,7 @@
         <!-- Exact 5-Column Attendance Table -->
         <main class="flex-1 px-2.5 pt-3 pb-6 overflow-x-auto">
             <div class="flex items-center justify-between mb-1.5 px-1">
-                <span class="text-[11px] font-bold text-slate-500">Tap row to edit • Holidays auto-show as Paid Off</span>
+                <span class="text-[11px] font-bold text-slate-500">Tap any Date to log Shift & OT • Next 2 Years pre-filled</span>
                 <span id="tableRatePill" class="text-[10px] font-extrabold text-slate-600">Rate: ₹179.17/hr</span>
             </div>
 
@@ -383,21 +388,12 @@
                 <!-- Shift / Leave Toggle: Day, Night, or Leave / Off -->
                 <div>
                     <label class="block text-xs font-extrabold text-slate-700 mb-1.5">Shift / Attendance Status</label>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" id="shiftBtnDay" onclick="selectEntryShift('Day')"
-                            class="py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-center transition btn-tap">
-                            ☀ Day Shift
-                        </button>
-                        <button type="button" id="shiftBtnNight" onclick="selectEntryShift('Night')"
-                            class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap">
-                            🌙 Night Shift
-                        </button>
-                        <button type="button" id="shiftBtnLeave" onclick="selectEntryShift('Leave')"
-                            class="py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-red-700 text-[11px] font-extrabold text-center transition btn-tap">
-                            🚫 Leave / Off
-                        </button>
-                    </div>
-                    <input type="hidden" id="entryShift" value="Day">
+                    <select id="entryShift" onchange="selectEntryShift(this.value)"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-yellow-50 border-2 border-yellow-400 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                        <option value="Day">☀ Day Shift</option>
+                        <option value="Night">🌙 Night Shift</option>
+                        <option value="Leave">🚫 Leave / Off</option>
+                    </select>
                 </div>
 
                 <!-- Sunday / Festival Holiday Status Notice -->
@@ -429,8 +425,39 @@
                     </div>
                     <div>
                         <label for="entryOtHours" class="block text-[11px] font-bold text-slate-700 mb-1">OT Hours</label>
-                        <input type="number" id="entryOtHours" step="0.5" min="0" max="24" value="0" required oninput="updateEntryPreview()"
-                            class="w-full px-2.5 py-2 rounded-xl bg-yellow-50 border-2 border-yellow-400 text-xs font-extrabold text-amber-900">
+                        <select id="entryOtHours" required onchange="updateEntryPreview()"
+                            class="w-full px-2 py-2 rounded-xl bg-yellow-50 border-2 border-yellow-400 text-xs font-extrabold text-amber-900 focus:outline-none focus:ring-2 focus:ring-yellow-500">
+                            <option value="0">0 (0h 00m)</option>
+                            <option value="1">1 (1h 00m)</option>
+                            <option value="1.5">1.5 (1h 30m)</option>
+                            <option value="2">2.0 (2h 00m)</option>
+                            <option value="2.5">2.5 (2h 30m)</option>
+                            <option value="3">3.0 (3h 00m)</option>
+                            <option value="3.5">3.5 (3h 30m)</option>
+                            <option value="4">4.0 (4h 00m)</option>
+                            <option value="4.5">4.5 (4h 30m)</option>
+                            <option value="5">5.0 (5h 00m)</option>
+                            <option value="5.5">5.5 (5h 30m)</option>
+                            <option value="6">6.0 (6h 00m)</option>
+                            <option value="6.5">6.5 (6h 30m)</option>
+                            <option value="7">7.0 (7h 00m)</option>
+                            <option value="7.5">7.5 (7h 30m)</option>
+                            <option value="8">8.0 (8h 00m)</option>
+                            <option value="8.5">8.5 (8h 30m)</option>
+                            <option value="9">9.0 (9h 00m)</option>
+                            <option value="9.5">9.5 (9h 30m)</option>
+                            <option value="10">10.0 (10h 00m)</option>
+                            <option value="10.5">10.5 (10h 30m)</option>
+                            <option value="11">11.0 (11h 00m)</option>
+                            <option value="11.5">11.5 (11h 30m)</option>
+                            <option value="12">12.0 (12h 00m)</option>
+                            <option value="12.5">12.5 (12h 30m)</option>
+                            <option value="13">13.0 (13h 00m)</option>
+                            <option value="13.5">13.5 (13h 30m)</option>
+                            <option value="14">14.0 (14h 00m)</option>
+                            <option value="14.5">14.5 (14h 30m)</option>
+                            <option value="15">15 (15h 00m)</option>
+                        </select>
                     </div>
                 </div>
 
@@ -1000,6 +1027,9 @@
             const validLeaveRows = [];
 
             rows.forEach(r => {
+                if (r.isAutoCalendarBlank) {
+                    return;
+                }
                 if (r.isAutoHoliday) {
                     optionalOffDaysCount += 1;
                     return;
@@ -1736,31 +1766,93 @@
             return DAYS_OF_WEEK[new Date(y, m - 1, d).getDay()];
         }
 
+        function isWithinTwoYearCalendarWindow(year, monthIndex) {
+            const now = new Date();
+            const startSerial = now.getFullYear() * 12 + now.getMonth();
+            const endSerial = startSerial + 24; // Current month through +24 months (next 2 years)
+            const targetSerial = year * 12 + monthIndex;
+            return targetSerial >= startSerial && targetSerial <= endSerial;
+        }
+
         function getMergedMonthDisplayRows(monthPrefix) {
             const userRows = userPartition.entries.filter(e => e.date.startsWith(monthPrefix));
-            const userDateSet = new Set(userRows.map(r => r.date));
-
-            const merged = userRows.map(r => ({ ...r, isAutoHoliday: false }));
-
-            Object.entries(globalConfig.calendarOverrides || {}).forEach(([isoDate, ov]) => {
-                if (
-                    isoDate.startsWith(monthPrefix) &&
-                    (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday') &&
-                    !userDateSet.has(isoDate)
-                ) {
-                    merged.push({
-                        id: `auto_holiday_${isoDate}`,
-                        date: isoDate,
-                        day: getWeekdayFromISO(isoDate),
-                        shift: 'Holiday',
-                        ot: 0,
-                        amount: 0,
-                        isAutoHoliday: true,
-                        holidayLabel: ov.label || 'Festival Holiday',
-                        holidayType: ov.type
-                    });
+            const userRowsByDate = new Map();
+            userRows.forEach(r => {
+                if (!userRowsByDate.has(r.date)) {
+                    userRowsByDate.set(r.date, []);
                 }
+                userRowsByDate.get(r.date).push({ ...r, isAutoHoliday: false, isAutoCalendarBlank: false });
             });
+
+            const [yStr, mStr] = monthPrefix.split('-');
+            const year = parseInt(yStr, 10);
+            const monthIndex = parseInt(mStr, 10) - 1;
+            const daysInMonth = (!isNaN(year) && !isNaN(monthIndex))
+                ? new Date(year, monthIndex + 1, 0).getDate()
+                : 0;
+            const autoPopulateAllDates = isWithinTwoYearCalendarWindow(year, monthIndex);
+
+            const merged = [];
+
+            if (autoPopulateAllDates && daysInMonth > 0) {
+                for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+                    const isoDate = `${yStr}-${mStr}-${String(dayNum).padStart(2, '0')}`;
+                    const existingForDate = userRowsByDate.get(isoDate);
+
+                    if (existingForDate && existingForDate.length > 0) {
+                        existingForDate.forEach(item => merged.push(item));
+                    } else {
+                        const ov = (globalConfig.calendarOverrides || {})[isoDate];
+                        if (ov && (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday')) {
+                            merged.push({
+                                id: `auto_holiday_${isoDate}`,
+                                date: isoDate,
+                                day: getWeekdayFromISO(isoDate),
+                                shift: 'Holiday',
+                                ot: 0,
+                                amount: 0,
+                                isAutoHoliday: true,
+                                isAutoCalendarBlank: false,
+                                holidayLabel: ov.label || 'Festival Holiday',
+                                holidayType: ov.type
+                            });
+                        } else {
+                            merged.push({
+                                id: `auto_blank_${isoDate}`,
+                                date: isoDate,
+                                day: getWeekdayFromISO(isoDate),
+                                shift: '',
+                                ot: 0,
+                                amount: 0,
+                                isAutoHoliday: false,
+                                isAutoCalendarBlank: true
+                            });
+                        }
+                    }
+                }
+            } else {
+                userRows.forEach(r => merged.push({ ...r, isAutoHoliday: false, isAutoCalendarBlank: false }));
+                Object.entries(globalConfig.calendarOverrides || {}).forEach(([isoDate, ov]) => {
+                    if (
+                        isoDate.startsWith(monthPrefix) &&
+                        (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday') &&
+                        !userRowsByDate.has(isoDate)
+                    ) {
+                        merged.push({
+                            id: `auto_holiday_${isoDate}`,
+                            date: isoDate,
+                            day: getWeekdayFromISO(isoDate),
+                            shift: 'Holiday',
+                            ot: 0,
+                            amount: 0,
+                            isAutoHoliday: true,
+                            isAutoCalendarBlank: false,
+                            holidayLabel: ov.label || 'Festival Holiday',
+                            holidayType: ov.type
+                        });
+                    }
+                });
+            }
 
             return merged.sort((a, b) => a.date.localeCompare(b.date));
         }
@@ -1779,6 +1871,14 @@
             document.getElementById('hdrUserMeta').textContent = `ID: ${currentUser.empId} • OT: ₹${otRate.toFixed(2)}/hr`;
 
             document.getElementById('currentMonthLabel').textContent = `${MONTHS_LONG[viewMonth]} ${viewYear}`;
+            const horizonBadge = document.getElementById('calendarHorizonBadge');
+            if (horizonBadge) {
+                if (isWithinTwoYearCalendarWindow(viewYear, viewMonth)) {
+                    horizonBadge.classList.remove('hidden');
+                } else {
+                    horizonBadge.classList.add('hidden');
+                }
+            }
             document.getElementById('tableRatePill').textContent = `Rate: ₹${otRate.toFixed(2)}/hr`;
 
             const monthPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
@@ -1823,14 +1923,59 @@
                     const dayStr = row.day || getWeekdayFromISO(row.date);
                     const isSunday = dayStr === 'Sunday';
 
+                    if (row.isAutoCalendarBlank) {
+                        const tr = document.createElement('tr');
+                        tr.onclick = () => openEntryModalForDate(row.date);
+                        const blankBg = isSunday
+                            ? 'bg-red-50/35 hover:bg-yellow-50'
+                            : (idx % 2 === 0 ? 'bg-white hover:bg-yellow-50' : 'bg-slate-50/70 hover:bg-yellow-50');
+                        tr.className = `${blankBg} active:bg-yellow-100 cursor-pointer transition-colors`;
+                        tr.innerHTML = `
+                            <td class="excel-cell py-2.5 px-1 font-extrabold text-blue-700 underline decoration-dotted underline-offset-2">${formatShortDate(row.date)}</td>
+                            <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">
+                                <select aria-label="Shift for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'shift', this.value)"
+                                    class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold text-slate-500 text-center focus:bg-yellow-100 focus:text-slate-900 focus:outline-none">
+                                    <option value="" selected>--</option>
+                                    <option value="Day">Day</option>
+                                    <option value="Night">Night</option>
+                                    <option value="Leave">Leave</option>
+                                </select>
+                            </td>
+                            <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">
+                                <select aria-label="OT for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'ot', this.value)"
+                                    class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold text-slate-500 text-center focus:bg-yellow-100 focus:text-slate-900 focus:outline-none">
+                                    ${buildOtSelectOptionsHtml(0)}
+                                </select>
+                            </td>
+                            <td class="excel-cell py-2.5 px-1 font-bold ${isSunday ? 'text-red-600' : 'text-slate-600'} truncate">${escapeHTML(dayStr)}</td>
+                            <td class="excel-cell py-2.5 px-1 font-bold text-slate-400">₹0</td>
+                        `;
+                        tbody.appendChild(tr);
+                        return;
+                    }
+
                     if (row.isAutoHoliday) {
                         const tr = document.createElement('tr');
                         tr.onclick = () => openEntryModalForDate(row.date);
                         tr.className = 'bg-sky-50/80 hover:bg-sky-100 cursor-pointer transition-colors';
                         tr.innerHTML = `
-                            <td class="excel-cell py-2.5 px-1 font-extrabold text-sky-950">${formatShortDate(row.date)}</td>
-                            <td class="excel-cell py-2.5 px-1"><span class="px-1.5 py-0.5 rounded bg-sky-200 text-sky-950 text-[10px] font-extrabold uppercase">PAID OFF</span></td>
-                            <td class="excel-cell py-2.5 px-1 text-[11px] font-extrabold text-sky-800 truncate">${escapeHTML(row.holidayLabel)}</td>
+                            <td class="excel-cell py-2.5 px-1 font-extrabold text-sky-950 underline decoration-dotted underline-offset-2">${formatShortDate(row.date)}</td>
+                            <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">
+                                <select aria-label="Shift for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'shift', this.value)"
+                                    class="w-full py-1 px-0.5 rounded bg-sky-200/80 text-[10px] font-extrabold text-sky-950 text-center focus:outline-none">
+                                    <option value="" selected>Paid Off</option>
+                                    <option value="Day">Day</option>
+                                    <option value="Night">Night</option>
+                                    <option value="Leave">Leave</option>
+                                </select>
+                            </td>
+                            <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">
+                                <select aria-label="OT for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'ot', this.value)"
+                                    class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold text-sky-800 text-center focus:bg-yellow-100 focus:outline-none">
+                                    <option value="0" selected>${escapeHTML(row.holidayLabel)}</option>
+                                    ${buildOtSelectOptionsHtml(null)}
+                                </select>
+                            </td>
                             <td class="excel-cell py-2.5 px-1 font-bold ${isSunday ? 'text-red-600' : 'text-slate-700'} truncate">${escapeHTML(dayStr)}</td>
                             <td class="excel-cell py-2.5 px-1 text-[11px] font-extrabold text-emerald-700">₹0 (Paid Off)</td>
                         `;
@@ -1844,13 +1989,28 @@
 
                     if (!isLeave) workingDaysCount += 1;
 
-                    let shiftBadgeHtml = `<span class="font-extrabold ${isNight ? 'text-indigo-700' : 'text-amber-700'}">${escapeHTML(row.shift)}</span>`;
-                    let otCellHtml = `<span class="font-extrabold ${otHrs > 0 ? 'text-amber-800' : 'text-slate-400'}">${formatHoursHm(otHrs)}</span>`;
+                    const shiftSelectColor = isLeave
+                        ? (policy.isPaidHolidayOff ? 'bg-sky-200 text-sky-950' : 'bg-red-100 text-red-700')
+                        : (isNight ? 'text-indigo-700' : 'text-amber-700');
+                    const shiftSelectHtml = `
+                        <select aria-label="Shift for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'shift', this.value)"
+                            class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold ${shiftSelectColor} text-center focus:bg-yellow-100 focus:outline-none">
+                            <option value="Day" ${!isLeave && !isNight ? 'selected' : ''}>Day</option>
+                            <option value="Night" ${!isLeave && isNight ? 'selected' : ''}>Night</option>
+                            <option value="Leave" ${isLeave ? 'selected' : ''}>Leave</option>
+                        </select>
+                    `;
+
+                    let otCellHtml = `
+                        <select aria-label="OT for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'ot', this.value)"
+                            class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold ${otHrs > 0 ? 'text-amber-800' : 'text-slate-500'} text-center focus:bg-yellow-100 focus:outline-none">
+                            ${buildOtSelectOptionsHtml(otHrs)}
+                        </select>
+                    `;
                     let amtCellHtml = `<span class="font-extrabold text-emerald-700">${formatInr(otHrs * otRate)}</span>`;
 
                     if (isLeave) {
                         if (policy.isPaidHolidayOff) {
-                            shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-200 text-sky-950 text-[10px] font-extrabold uppercase">PAID OFF</span>`;
                             otCellHtml = `<span class="text-[11px] font-extrabold text-sky-800 truncate">${escapeHTML(policy.badgeLabel)}</span>`;
                             amtCellHtml = `<span class="font-extrabold text-emerald-700">₹0 (No Cut)</span>`;
                         } else {
@@ -1860,13 +2020,9 @@
                                 amtColText: `-${formatInr(summary.oneDayBasic)}`,
                                 amtColClass: 'text-red-600'
                             };
-                            shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">LEAVE</span>`;
                             otCellHtml = `<span class="text-[11px] font-extrabold ${alloc.otColClass}">${escapeHTML(alloc.otColText)}</span>`;
                             amtCellHtml = `<span class="font-extrabold ${alloc.amtColClass}">${escapeHTML(alloc.amtColText)}</span>`;
                         }
-                    } else if (policy.isFullOtIfWorked && otHrs > 0) {
-                        const tagLabel = policy.type === 'festival_holiday' ? 'FEST OT' : 'SUN OT';
-                        shiftBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-950 text-[10px] font-extrabold">${tagLabel}</span>`;
                     }
 
                     const tr = document.createElement('tr');
@@ -1877,9 +2033,9 @@
                     tr.className = `${rowBg} hover:bg-yellow-50 active:bg-yellow-100 cursor-pointer transition-colors`;
 
                     tr.innerHTML = `
-                        <td class="excel-cell py-2.5 px-1 font-extrabold text-slate-900">${formatShortDate(row.date)}</td>
-                        <td class="excel-cell py-2.5 px-1">${shiftBadgeHtml}</td>
-                        <td class="excel-cell py-2.5 px-1">${otCellHtml}</td>
+                        <td class="excel-cell py-2.5 px-1 font-extrabold text-slate-900 underline decoration-dotted underline-offset-2">${formatShortDate(row.date)}</td>
+                        <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">${shiftSelectHtml}</td>
+                        <td class="excel-cell py-1.5 px-0.5" onclick="event.stopPropagation()">${otCellHtml}</td>
                         <td class="excel-cell py-2.5 px-1 font-bold ${isSunday ? 'text-red-600' : 'text-slate-700'} truncate">${escapeHTML(dayStr)}</td>
                         <td class="excel-cell py-2.5 px-1">${amtCellHtml}</td>
                     `;
@@ -2067,27 +2223,120 @@
         }
 
         function selectEntryShift(shiftType) {
-            document.getElementById('entryShift').value = shiftType;
-            const dayBtn = document.getElementById('shiftBtnDay');
-            const nightBtn = document.getElementById('shiftBtnNight');
-            const leaveBtn = document.getElementById('shiftBtnLeave');
-
-            dayBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap';
-            nightBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 text-[11px] font-extrabold text-center transition btn-tap';
-            leaveBtn.className = 'py-2.5 px-2 rounded-xl border border-slate-300 bg-slate-50 text-red-700 text-[11px] font-extrabold text-center transition btn-tap';
-
-            if (shiftType === 'Day') {
-                dayBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-yellow-400 text-slate-950 text-[11px] font-extrabold text-center transition btn-tap';
-            } else if (shiftType === 'Night') {
-                nightBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-slate-950 bg-indigo-600 text-white text-[11px] font-extrabold text-center transition btn-tap';
-            } else {
-                leaveBtn.className = 'py-2.5 px-2 rounded-xl border-2 border-red-900 bg-red-600 text-white text-[11px] font-extrabold text-center transition btn-tap';
+            const shiftSelect = document.getElementById('entryShift');
+            if (shiftSelect) {
+                shiftSelect.value = shiftType;
             }
 
             if (shiftType !== 'Leave') {
                 renderPunchPresetButtons(shiftType);
             }
             refreshSundayAndLeaveNotices();
+        }
+
+        const OT_DROPDOWN_VALUES = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 13.5, 14, 14.5, 15];
+
+        function buildOtSelectOptionsHtml(selectedVal) {
+            const numSelected = (selectedVal === null || selectedVal === undefined) ? null : parseFloat(selectedVal);
+            let matched = false;
+            const opts = OT_DROPDOWN_VALUES.map(v => {
+                const isSel = numSelected !== null && Math.abs(numSelected - v) < 0.01;
+                if (isSel) matched = true;
+                const valLabel = (v === 0 || v === 1 || v === 15) ? `${v}` : v.toFixed(1);
+                return `<option value="${v}" ${isSel ? 'selected' : ''}>${valLabel} (${formatHoursHm(v)})</option>`;
+            });
+            if (numSelected !== null && !matched && !isNaN(numSelected)) {
+                opts.unshift(`<option value="${numSelected}" selected>${numSelected} (${formatHoursHm(numSelected)})</option>`);
+            }
+            return opts.join('');
+        }
+
+        function setEntryOtDropdownValue(val) {
+            const selectEl = document.getElementById('entryOtHours');
+            if (!selectEl) return;
+            const numVal = parseFloat(val) || 0;
+            const hasOption = Array.from(selectEl.options).some(opt => Math.abs(parseFloat(opt.value) - numVal) < 0.01);
+            if (!hasOption) {
+                const customOpt = document.createElement('option');
+                customOpt.value = String(numVal);
+                customOpt.textContent = `${numVal} (${formatHoursHm(numVal)})`;
+                selectEl.appendChild(customOpt);
+            }
+            selectEl.value = String(numVal);
+        }
+
+        async function handleInlineTableChange(isoDate, field, newValue) {
+            if (!currentUser || !isoDate) return;
+
+            const existingIdx = userPartition.entries.findIndex(item => item.date === isoDate);
+            const existing = existingIdx !== -1 ? userPartition.entries[existingIdx] : null;
+
+            if (field === 'shift' && newValue === '') {
+                if (existing) {
+                    userPartition.entries = userPartition.entries.filter(item => item.id !== existing.id);
+                    saveUserPartitionLocal();
+                    enqueueSyncOp({
+                        table: 'attendance_logs',
+                        action: 'delete',
+                        recordKey: existing.id,
+                        payload: { id: existing.id, emp_id: currentUser.empId, entry_date: isoDate }
+                    });
+                    renderDashboard();
+                    if (navigator.onLine) await runFullSync(true);
+                }
+                return;
+            }
+
+            const day = existing?.day || getWeekdayFromISO(isoDate);
+            const shift = field === 'shift' ? newValue : (existing?.shift || 'Day');
+            const isLeave = shift === 'Leave';
+            const ot = isLeave ? 0 : (field === 'ot' ? (parseFloat(newValue) || 0) : (parseFloat(existing?.ot) || 0));
+            const rate = getCurrentRates().otRate;
+            const amount = isLeave ? 0 : Math.round((ot * rate + Number.EPSILON) * 100) / 100;
+            const recordId = existing?.id || generateUUID();
+
+            const entryObj = {
+                id: recordId,
+                date: isoDate,
+                day,
+                shift,
+                inTime: isLeave ? '' : (existing?.inTime || ''),
+                outTime: isLeave ? '' : (existing?.outTime || ''),
+                ot,
+                amount
+            };
+
+            if (existingIdx !== -1) {
+                userPartition.entries[existingIdx] = entryObj;
+            } else {
+                userPartition.entries.push(entryObj);
+            }
+
+            saveUserPartitionLocal();
+            enqueueSyncOp({
+                table: 'attendance_logs',
+                action: 'upsert',
+                recordKey: recordId,
+                payload: {
+                    id: recordId,
+                    emp_id: currentUser.empId,
+                    entry_date: isoDate,
+                    day_name: day,
+                    shift: shift,
+                    in_time: entryObj.inTime,
+                    out_time: entryObj.outTime,
+                    ot_hours: ot,
+                    amount: amount
+                }
+            });
+
+            renderDashboard();
+            if (navigator.onLine) {
+                await runFullSync(true);
+                showToast(`${formatShortDate(isoDate)} updated (${shift}${isLeave ? '' : ` • ${formatHoursHm(ot)}`})`);
+            } else {
+                showToast('Saved offline — queued for sync');
+            }
         }
 
         function renderPunchPresetButtons(shiftType) {
@@ -2109,7 +2358,7 @@
                 btn.onclick = () => {
                     document.getElementById('entryInTime').value = p.inTime;
                     document.getElementById('entryOutTime').value = p.outTime;
-                    document.getElementById('entryOtHours').value = p.ot;
+                    setEntryOtDropdownValue(p.ot);
                     updateEntryPreview();
                 };
                 btn.className = 'flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-yellow-100 border border-slate-200 text-xs font-bold transition btn-tap';
@@ -2141,7 +2390,7 @@
             }
             document.getElementById('entryInTime').value = streakSuggestion.inTime;
             document.getElementById('entryOutTime').value = streakSuggestion.outTime;
-            document.getElementById('entryOtHours').value = streakSuggestion.ot;
+            setEntryOtDropdownValue(streakSuggestion.ot);
             updateEntryPreview();
             showToast(`Applied ${formatHoursHm(streakSuggestion.ot)} streak!`);
         }
@@ -2164,14 +2413,14 @@
 
             if (policy.isFullOtIfWorked) {
                 const slabs = Math.floor((totalWorkedMins + 10) / 30);
-                document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
+                setEntryOtDropdownValue(Math.max(0, slabs * 0.5));
             } else {
                 const extraMins = totalWorkedMins - (9 * 60);
                 if (extraMins <= 0) {
-                    document.getElementById('entryOtHours').value = 0;
+                    setEntryOtDropdownValue(0);
                 } else {
                     const slabs = Math.floor((extraMins + 25) / 30);
-                    document.getElementById('entryOtHours').value = Math.max(0, slabs * 0.5);
+                    setEntryOtDropdownValue(Math.max(0, slabs * 0.5));
                 }
             }
             updateEntryPreview();
@@ -2212,7 +2461,7 @@
                 selectEntryShift(shiftNorm);
                 document.getElementById('entryInTime').value = entry.inTime || '';
                 document.getElementById('entryOutTime').value = entry.outTime || '';
-                document.getElementById('entryOtHours').value = entry.ot;
+                setEntryOtDropdownValue(entry.ot);
             } else {
                 title.textContent = "Add Today's OT / Leave";
                 delBtn.classList.add('hidden');
@@ -2237,7 +2486,7 @@
                         `${formatHoursHm(streakSuggestion.ot)} (${streakSuggestion.ot.toFixed(1)} hrs)${streakSuggestion.inTime ? ` • ${streakSuggestion.inTime} → ${streakSuggestion.outTime}` : ''}`;
                     document.getElementById('entryInTime').value = streakSuggestion.inTime;
                     document.getElementById('entryOutTime').value = streakSuggestion.outTime;
-                    document.getElementById('entryOtHours').value = streakSuggestion.ot;
+                    setEntryOtDropdownValue(streakSuggestion.ot);
                 } else {
                     streakBanner.classList.add('hidden');
                     const firstPreset = policy.isFullOtIfWorked
@@ -2245,7 +2494,7 @@
                         : COMPANY_PUNCH_PRESETS[autoShift][0];
                     document.getElementById('entryInTime').value = firstPreset.inTime;
                     document.getElementById('entryOutTime').value = firstPreset.outTime;
-                    document.getElementById('entryOtHours').value = firstPreset.ot;
+                    setEntryOtDropdownValue(firstPreset.ot);
                 }
             }
 
@@ -2284,16 +2533,23 @@
                 const idx = userPartition.entries.findIndex(item => item.id === existingId);
                 if (idx !== -1) userPartition.entries[idx] = entryObj;
             } else {
-                userPartition.entries.push(entryObj);
+                const sameDateIdx = userPartition.entries.findIndex(item => item.date === date);
+                if (sameDateIdx !== -1) {
+                    entryObj.id = userPartition.entries[sameDateIdx].id;
+                    userPartition.entries[sameDateIdx] = entryObj;
+                } else {
+                    userPartition.entries.push(entryObj);
+                }
             }
 
+            const finalRecordId = entryObj.id;
             saveUserPartitionLocal();
             enqueueSyncOp({
                 table: 'attendance_logs',
                 action: 'upsert',
-                recordKey: recordId,
+                recordKey: finalRecordId,
                 payload: {
-                    id: recordId,
+                    id: finalRecordId,
                     emp_id: currentUser.empId,
                     entry_date: date,
                     day_name: day,
@@ -2775,7 +3031,7 @@
         }
 
         function exportMonthCSV() {
-            const rows = getActiveMonthRows();
+            const rows = getActiveMonthRows().filter(r => !r.isAutoCalendarBlank);
             if (rows.length === 0) {
                 showToast('No entries in this month to export');
                 return;
@@ -2887,7 +3143,7 @@
         }
 
         function copyMonthSummary() {
-            const rows = getActiveMonthRows();
+            const rows = getActiveMonthRows().filter(r => !r.isAutoCalendarBlank);
             if (rows.length === 0) {
                 showToast('No entries to copy for this month');
                 return;
