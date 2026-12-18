@@ -56,7 +56,7 @@
     <!-- ===================================================================== -->
     <!-- SCREEN 1: SEPARATE LOG IN & NEW ACCOUNT (SIGN UP) TABS                -->
     <!-- ===================================================================== -->
-    <div id="loginScreen" class="max-w-lg mx-auto min-h-screen bg-white shadow-2xl flex flex-col justify-between">
+    <div id="loginScreen" class="hidden max-w-lg mx-auto min-h-screen bg-white shadow-2xl flex-col justify-between">
         <div>
             <!-- Header -->
             <div class="bg-slate-900 text-white px-5 pt-7 pb-6 rounded-b-3xl shadow-lg">
@@ -127,8 +127,8 @@
                         <select id="authSkillType" onchange="updateSignupRatePreview()"
                             class="w-full px-3.5 py-3 rounded-xl bg-yellow-50 border-2 border-yellow-400 text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-yellow-500">
                             <option value="high_skilled">Highly Skilled (₹23,244)</option>
-                            <option value="skilled" selected>Skilled (₹18,634)</option>
-                            <option value="semi_skilled">Semi-Skilled (₹16,200)</option>
+                            <option value="skilled">Skilled (₹18,634)</option>
+                            <option value="semi_skilled" selected>Semi-Skilled (₹15,189)</option>
                             <option value="unskilled">Unskilled (₹14,000)</option>
                         </select>
                     </div>
@@ -145,14 +145,14 @@
                     <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 space-y-1 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 font-semibold">Monthly Basic Salary:</span>
-                            <strong id="signupPreviewBasic" class="text-slate-900 font-extrabold">₹18,634</strong>
+                            <strong id="signupPreviewBasic" class="text-slate-900 font-extrabold">₹15,189</strong>
                         </div>
                         <div class="flex items-center justify-between">
                             <span class="text-slate-600 font-semibold">OT Hourly Rate:</span>
-                            <strong id="signupPreviewOt" class="text-emerald-700 font-extrabold">₹179.17 / hr</strong>
+                            <strong id="signupPreviewOt" class="text-emerald-700 font-extrabold">₹146.05 / hr</strong>
                         </div>
                         <div id="signupPreviewFormula" class="text-[10px] font-semibold text-slate-500 pt-1 border-t border-slate-200">
-                            Formula: ((18,634 ÷ 26) ÷ 8) × 2 = ₹179.17/hr
+                            Formula: ((15,189 ÷ 26) ÷ 8) × 2 = ₹146.05/hr
                         </div>
                     </div>
                 </div>
@@ -185,7 +185,7 @@
     <!-- ===================================================================== -->
     <!-- SCREEN 2: MAIN DASHBOARD & 5-COLUMN ATTENDANCE TABLE                  -->
     <!-- ===================================================================== -->
-    <div id="appShell" class="hidden max-w-lg mx-auto min-h-screen bg-white shadow-2xl flex-col relative pb-28">
+    <div id="appShell" class="max-w-lg mx-auto min-h-screen bg-white shadow-2xl flex flex-col relative pb-28">
 
         <!-- Sticky Top Bar -->
         <header class="sticky top-0 z-30 bg-slate-900 text-white px-3.5 pt-3 pb-3 shadow-md">
@@ -194,11 +194,11 @@
                     <div class="flex items-center gap-1.5">
                         <h1 id="hdrUserName" class="text-sm font-extrabold truncate">K. Sekhar</h1>
                         <span id="hdrSkillBadge" class="shrink-0 text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-yellow-400 text-slate-950">
-                            Skilled
+                            Semi-Skilled
                         </span>
                     </div>
                     <p id="hdrUserMeta" class="text-[11px] text-slate-300 font-semibold truncate">
-                        ID: 400814 • OT: ₹179.17/hr
+                        ID: 400814 • OT: ₹146.05/hr
                     </p>
                 </div>
 
@@ -207,7 +207,7 @@
                     <button type="button" id="syncStatusPill" onclick="runFullSync(false)" title="Tap to sync now"
                         class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-800 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300 transition btn-tap">
                         <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                        <span id="syncLabel">Cloud Synced</span>
+                        <span id="syncLabel">Local Demo</span>
                     </button>
 
                     <!-- Settings Button -->
@@ -249,15 +249,15 @@
                 <!-- Card 1: Monthly Basic & Daily Rate -->
                 <div class="bg-white p-2.5 rounded-xl border border-slate-200 shadow-xs">
                     <div class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Monthly Basic</div>
-                    <div id="cardMonthlyBasic" class="mt-1 text-base font-extrabold text-slate-900">₹18,634</div>
-                    <div id="cardDailyWageSub" class="text-[10px] font-semibold text-slate-500">1 Day = ₹716.69 (÷26)</div>
+                    <div id="cardMonthlyBasic" class="mt-1 text-base font-extrabold text-slate-900">₹15,189</div>
+                    <div id="cardDailyWageSub" class="text-[10px] font-semibold text-slate-500">1 Day = ₹584.19 (÷26)</div>
                 </div>
 
                 <!-- Card 2: Gross vs Net Payable OT -->
                 <div class="bg-amber-50 p-2.5 rounded-xl border border-amber-200 shadow-xs">
                     <div class="text-[10px] font-extrabold text-amber-800 uppercase tracking-wider">Net Payable OT</div>
                     <div id="cardTotalOtHours" class="mt-1 text-base font-extrabold text-amber-700">0h 00m</div>
-                    <div id="cardTotalOtSub" class="text-[10px] font-semibold text-amber-800/80">OT Pay: ₹0 (@ ₹179.17/h)</div>
+                    <div id="cardTotalOtSub" class="text-[10px] font-semibold text-amber-800/80">OT Pay: ₹0 (@ ₹146.05/h)</div>
                 </div>
 
                 <!-- Card 3: Leave Deduction / Sunday Comp-Off Status -->
@@ -267,11 +267,11 @@
                     <div id="cardLeaveSub" class="text-[10px] font-semibold text-slate-500">0 Leave • 0/0 Sun Comp-Off</div>
                 </div>
 
-                <!-- Card 4: Net Estimated Salary -->
-                <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-xs">
+                <!-- Card 4: Net Estimated Salary (Strictly Present Days capped at 26 + Net OT) -->
+                <div class="bg-emerald-50 p-2.5 rounded-xl border-2 border-emerald-400 shadow-xs">
                     <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Net Estimated Salary</div>
-                    <div id="cardEstimatedPay" class="mt-1 text-base font-extrabold text-emerald-700">₹18,634</div>
-                    <div id="cardPolicySub" class="text-[10px] font-semibold text-emerald-700/80">Basic + Net OT - Cut</div>
+                    <div id="cardEstimatedPay" class="mt-1 text-base font-extrabold text-emerald-700">₹0</div>
+                    <div id="cardPolicySub" class="text-[10px] font-semibold text-emerald-800/90">0/26d (₹0) + ₹0 OT</div>
                 </div>
             </div>
 
@@ -299,7 +299,7 @@
         <main class="flex-1 px-2.5 pt-3 pb-6 overflow-x-auto">
             <div class="flex items-center justify-between mb-1.5 px-1">
                 <span class="text-[11px] font-bold text-slate-500">Tap any Date to log Shift & OT • Next 2 Years pre-filled</span>
-                <span id="tableRatePill" class="text-[10px] font-extrabold text-slate-600">Rate: ₹179.17/hr</span>
+                <span id="tableRatePill" class="text-[10px] font-extrabold text-slate-600">Rate: ₹146.05/hr</span>
             </div>
 
             <div class="rounded-lg overflow-hidden shadow-md border border-black bg-white">
@@ -363,7 +363,7 @@
                             ⚡ 2-Day Streak Smart Suggest
                         </div>
                         <div id="streakText" class="text-xs font-extrabold text-slate-900 mt-0.5">
-                            4h 00m (4.0 hrs) • 07:00 → 19:00
+                            3h 30m (3.5 hrs) • 07:00 → 19:05
                         </div>
                     </div>
                     <button type="button" onclick="applyStreakSuggestion()"
@@ -377,7 +377,7 @@
                     <div class="flex items-center justify-between gap-2">
                         <label for="entryDate" class="text-xs font-extrabold text-slate-700">Select Date</label>
                         <span id="liveWeekdayBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold uppercase tracking-wide bg-amber-100 text-amber-900 border border-amber-300">
-                            Saturday • Regular Working Day
+                            Friday • Regular Working Day
                         </span>
                     </div>
                     <input type="date" id="entryDate" required onchange="onEntryDateChange()"
@@ -469,7 +469,7 @@
                     </div>
                     <div class="flex items-center justify-between">
                         <span id="previewEntryLabel2" class="font-bold text-emerald-900">OT Amount:</span>
-                        <strong id="previewEntryAmtText" class="text-emerald-700 font-extrabold">0.0 × ₹179.17 = ₹0</strong>
+                        <strong id="previewEntryAmtText" class="text-emerald-700 font-extrabold">0.0 × ₹146.05 = ₹0</strong>
                     </div>
                     <input type="hidden" id="entryAmount" value="0">
                 </div>
@@ -518,7 +518,7 @@
                         <span class="text-slate-400 font-semibold block">Employee Profile</span>
                         <strong id="setUserNameId" class="text-sm font-extrabold text-slate-900">K. Sekhar (400814)</strong>
                     </div>
-                    <span id="setUserSkillBadge" class="px-2.5 py-1 rounded-lg bg-yellow-300 text-slate-950 font-extrabold text-[11px]">Skilled</span>
+                    <span id="setUserSkillBadge" class="px-2.5 py-1 rounded-lg bg-yellow-300 text-slate-950 font-extrabold text-[11px]">Semi-Skilled</span>
                 </div>
 
                 <!-- Self Skill Tier & Custom Basic Override -->
@@ -547,7 +547,7 @@
 
                     <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs">
                         <span class="font-semibold text-slate-600">Effective Basic & OT Rate:</span>
-                        <strong id="setSelfRateReadout" class="text-emerald-700 font-extrabold">₹18,634 • ₹179.17/hr</strong>
+                        <strong id="setSelfRateReadout" class="text-emerald-700 font-extrabold">₹15,189 • ₹146.05/hr</strong>
                     </div>
 
                     <button type="button" onclick="saveSelfSkillType()"
@@ -775,7 +775,7 @@
         const DEFAULT_SKILL_RATES = {
             high_skilled: { monthlyBasic: 23244, otRate: calcHourlyOtRate(23244) },
             skilled:      { monthlyBasic: 18634, otRate: calcHourlyOtRate(18634) },
-            semi_skilled: { monthlyBasic: 16200, otRate: calcHourlyOtRate(16200) },
+            semi_skilled: { monthlyBasic: 15189, otRate: calcHourlyOtRate(15189) },
             unskilled:    { monthlyBasic: 14000, otRate: calcHourlyOtRate(14000) }
         };
 
@@ -811,17 +811,19 @@
         const PREFIX_USER_PARTITION = 'shift_ot_data_';
 
         let authTabMode = 'login';
-        let currentUser = null; // { empId, name, skillType, customBasic }
+        let currentUser = null;
         let globalConfig = {
             adminKey: '400814',
-            sundayMode: 'full_ot',   // 'full_ot' (optional off / full OT if worked) | 'normal_day'
-            leaveCutMode: 'ot_cut',  // 'ot_cut' (1 Sunday = 1 Comp-Off + 8h OT offset) | 'basic_cut'
-            calendarOverrides: {},   // { 'YYYY-MM-DD': { type: 'festival_holiday'|'sunday_holiday'|'normal_day', label: '...' } }
+            sundayMode: 'full_ot',
+            leaveCutMode: 'ot_cut',
+            calendarOverrides: {
+                '2026-12-13': { type: 'sunday_holiday', label: 'SHIFT CHANGE' }
+            },
             skillRates: JSON.parse(JSON.stringify(DEFAULT_SKILL_RATES))
         };
         let userPartition = {
             fullName: '',
-            skillType: 'skilled',
+            skillType: 'semi_skilled',
             customBasic: null,
             entries: []
         };
@@ -829,22 +831,79 @@
         let isSyncInProgress = false;
         let streakSuggestion = null;
 
-        let viewYear = new Date().getFullYear();
-        let viewMonth = new Date().getMonth();
+        let viewYear = 2026;
+        let viewMonth = 11; // December 2026
         let toastTimer = null;
 
         // =========================================================================
-        // 3. APP INITIALIZATION & SERVICE WORKER REGISTRATION
+        // 3. DEMO SEEDER (PRE-LOADED WITH K. SEKHAR'S DECEMBER 2026 DATA)
+        // =========================================================================
+        function seedDemoDataIfEmpty() {
+            const otRate = calcHourlyOtRate(15189); // ₹146.05/hr
+            const demoUser = {
+                empId: '400814',
+                name: 'K. Sekhar',
+                skillType: 'semi_skilled',
+                customBasic: null
+            };
+            saveSavedProfile(demoUser);
+
+            const sampleRows = [
+                { date: '2026-12-01', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-02', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-03', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-04', shift: 'Day',   inTime: '09:00', outTime: '19:05', ot: 1.5 },
+                { date: '2026-12-05', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-06', shift: 'Day',   inTime: '09:00', outTime: '17:00', ot: 8.0 }, // Sunday
+                { date: '2026-12-07', shift: 'Night', inTime: '21:00', outTime: '07:05', ot: 1.5 },
+                { date: '2026-12-08', shift: 'Night', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { date: '2026-12-09', shift: 'Night', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { date: '2026-12-10', shift: 'Night', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { date: '2026-12-11', shift: 'Night', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { date: '2026-12-12', shift: 'Night', inTime: '19:00', outTime: '07:05', ot: 3.5 },
+                { date: '2026-12-14', shift: 'Day',   inTime: '09:00', outTime: '19:30', ot: 2.0 },
+                { date: '2026-12-15', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-16', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-17', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 },
+                { date: '2026-12-18', shift: 'Day',   inTime: '07:00', outTime: '19:05', ot: 3.5 }
+            ].map(r => ({
+                id: generateUUID(),
+                date: r.date,
+                day: getWeekdayFromISO(r.date),
+                shift: r.shift,
+                inTime: r.inTime,
+                outTime: r.outTime,
+                ot: r.ot,
+                amount: Math.round((r.ot * otRate + Number.EPSILON) * 100) / 100
+            }));
+
+            const existing = localStorage.getItem(PREFIX_USER_PARTITION + '400814');
+            if (!existing) {
+                localStorage.setItem(PREFIX_USER_PARTITION + '400814', JSON.stringify({
+                    fullName: 'K. Sekhar',
+                    skillType: 'semi_skilled',
+                    customBasic: null,
+                    entries: sampleRows
+                }));
+            }
+
+            if (!localStorage.getItem(KEY_ACTIVE_USER)) {
+                localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(demoUser));
+            }
+        }
+
+        // =========================================================================
+        // 4. INITIALIZATION & SERVICE WORKER REGISTRATION
         // =========================================================================
         document.addEventListener('DOMContentLoaded', async () => {
             registerExternalServiceWorker();
-            migrateLegacySyncQueue();
             loadGlobalConfigLocal();
+            seedDemoDataIfEmpty();
             updateOnlineIndicator();
 
             window.addEventListener('online', () => {
                 updateOnlineIndicator();
-                runFullSync(true);
+                updateSyncStatusPill();
             });
             window.addEventListener('offline', () => {
                 updateOnlineIndicator();
@@ -859,7 +918,6 @@
                         currentUser = parsed;
                         loadUserPartitionLocal(currentUser.empId);
                         openDashboardView();
-                        await runFullSync(true);
                         return;
                     }
                 }
@@ -868,27 +926,12 @@
             }
 
             openAuthView();
-            if (navigator.onLine) {
-                pullGlobalConfigFromCloud().then(() => {
-                    syncAuthSkillDropdownLabels();
-                }).catch(() => {});
-            }
         });
 
         function registerExternalServiceWorker() {
             if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
                 navigator.serviceWorker.register('./sw.js').catch(() => {});
             }
-        }
-
-        function migrateLegacySyncQueue() {
-            try {
-                const legacy = localStorage.getItem('shift_ot_sync_queue');
-                if (legacy && !localStorage.getItem(KEY_SYNC_QUEUE)) {
-                    localStorage.setItem(KEY_SYNC_QUEUE, legacy);
-                    localStorage.removeItem('shift_ot_sync_queue');
-                }
-            } catch (e) {}
         }
 
         function updateOnlineIndicator() {
@@ -905,7 +948,7 @@
         }
 
         // =========================================================================
-        // 4. DATE POLICY & MONTH-WIDE PAYROLL / COMP-OFF WATERFALL ENGINE
+        // 5. DATE POLICY & 26-DAY PRESENT-DAYS PAYROLL / COMP-OFF ENGINE
         // =========================================================================
         function normalizeCalendarOverrides(rawCal, legacySunOverrides) {
             const result = {};
@@ -932,87 +975,39 @@
             return result;
         }
 
-        /**
-         * Determines effective policy for any YYYY-MM-DD date:
-         * - isPaidHolidayOff: true if Sunday (when default optional off) or Admin-declared Festival/Sunday Holiday.
-         * - isFullOtIfWorked: true if working on that date yields 100% Full OT hours and grants 1 Comp-Off day.
-         */
         function getDatePolicyInfo(isoDate) {
             const dayName = getWeekdayFromISO(isoDate);
             const override = (globalConfig.calendarOverrides || {})[isoDate];
 
             if (override) {
                 if (override.type === 'normal_day') {
-                    return {
-                        type: 'normal_day',
-                        isPaidHolidayOff: false,
-                        isFullOtIfWorked: false,
-                        isDeclaredHoliday: false,
-                        badgeLabel: override.label || 'Normal Working Day'
-                    };
+                    return { type: 'normal_day', isPaidHolidayOff: false, isFullOtIfWorked: false, isDeclaredHoliday: false, badgeLabel: override.label || 'Normal Working Day' };
                 }
                 if (override.type === 'festival_holiday') {
-                    return {
-                        type: 'festival_holiday',
-                        isPaidHolidayOff: true,
-                        isFullOtIfWorked: true,
-                        isDeclaredHoliday: true,
-                        badgeLabel: override.label || 'Festival Holiday'
-                    };
+                    return { type: 'festival_holiday', isPaidHolidayOff: true, isFullOtIfWorked: true, isDeclaredHoliday: true, badgeLabel: override.label || 'Festival Holiday' };
                 }
                 if (override.type === 'sunday_holiday') {
-                    return {
-                        type: 'sunday_holiday',
-                        isPaidHolidayOff: true,
-                        isFullOtIfWorked: true,
-                        isDeclaredHoliday: true,
-                        badgeLabel: override.label || 'Sunday Holiday'
-                    };
+                    return { type: 'sunday_holiday', isPaidHolidayOff: true, isFullOtIfWorked: true, isDeclaredHoliday: true, badgeLabel: override.label || 'Sunday Holiday' };
                 }
             }
 
             if (dayName === 'Sunday') {
                 if (globalConfig.sundayMode === 'normal_day') {
-                    return {
-                        type: 'normal_day',
-                        isPaidHolidayOff: false,
-                        isFullOtIfWorked: false,
-                        isDeclaredHoliday: false,
-                        badgeLabel: 'Sunday Working Day'
-                    };
+                    return { type: 'normal_day', isPaidHolidayOff: false, isFullOtIfWorked: false, isDeclaredHoliday: false, badgeLabel: 'Sunday Working Day' };
                 }
-                return {
-                    type: 'sunday_default',
-                    isPaidHolidayOff: true,
-                    isFullOtIfWorked: true,
-                    isDeclaredHoliday: false,
-                    badgeLabel: 'Sunday Optional Off'
-                };
+                return { type: 'sunday_default', isPaidHolidayOff: true, isFullOtIfWorked: true, isDeclaredHoliday: false, badgeLabel: 'Sunday Optional Off' };
             }
 
-            return {
-                type: 'regular_weekday',
-                isPaidHolidayOff: false,
-                isFullOtIfWorked: false,
-                isDeclaredHoliday: false,
-                badgeLabel: 'Regular Working Day'
-            };
+            return { type: 'regular_weekday', isPaidHolidayOff: false, isFullOtIfWorked: false, isDeclaredHoliday: false, badgeLabel: 'Regular Working Day' };
         }
 
         /**
-         * EXACT MONTHLY PAYROLL & WATERFALL CALCULATION ENGINE (MONTH-WIDE PAIRING):
-         * 1. Distinct Worked Sunday/Holiday Dates Set (`uniqueWorkedSundayDates.size`):
-         *    - Counts ALL worked Sundays anywhere in the selected month regardless of date order.
-         *    - Working 1 Sunday (whether 8h or 12h) grants STRICTLY 1 Comp-Off day (never 2).
-         *    - All worked Sunday OT hours (e.g. all 12h) remain 100% intact.
-         * 2. Valid Leave Days (`validLeaveDays`):
-         *    - Sundays (when optional off) and Admin-declared Festival/Sunday Holidays deduct ₹0.
-         *    - Only working-day Leaves count toward `validLeaveDays`.
-         * 3. Month-Wide Waterfall & Per-Row Allocation Map (`leaveAllocationsById`):
-         *    - Any worked Sunday in the month pairs 1-for-1 against any Leave in that month:
-         *      e.g., 2 worked Sundays anywhere in the month cover 2 leaves anywhere in the month.
-         *    - Extra leaves beyond worked Sundays deduct up to 8h each from total OT hours.
-         *    - Any remaining uncovered hours deduct from Basic Salary (`Basic / 26`).
+         * UPDATED 26-DAY PRESENT-DAYS PAYROLL ENGINE:
+         * - oneDayBasic = monthlyBasic / 26
+         * - presentDaysCount = every non-leave, non-blank, non-auto-holiday row (working days attended + worked Sundays/holidays)
+         * - payableBasicDays = Math.min(presentDaysCount, 26)
+         * - earnedBasicSalary = payableBasicDays * oneDayBasic
+         * - netEstimatedSalary = earnedBasicSalary + netOtPay
          */
         function calculateMonthlyPayrollSummary(rows, monthlyBasic, otRate) {
             const oneDayBasic = monthlyBasic / 26;
@@ -1020,6 +1015,7 @@
             const leaveCutMode = globalConfig.leaveCutMode || 'ot_cut';
 
             let grossOtHours = 0;
+            let presentDaysCount = 0;
             let validLeaveDays = 0;
             let optionalOffDaysCount = 0;
 
@@ -1027,9 +1023,7 @@
             const validLeaveRows = [];
 
             rows.forEach(r => {
-                if (r.isAutoCalendarBlank) {
-                    return;
-                }
+                if (r.isAutoCalendarBlank) return;
                 if (r.isAutoHoliday) {
                     optionalOffDaysCount += 1;
                     return;
@@ -1047,6 +1041,7 @@
                         validLeaveRows.push(r);
                     }
                 } else {
+                    presentDaysCount += 1;
                     const otVal = parseFloat(r.ot) || 0;
                     grossOtHours = Math.round((grossOtHours + otVal + Number.EPSILON) * 100) / 100;
 
@@ -1058,6 +1053,11 @@
             });
 
             const workedSundayDaysCount = uniqueWorkedSundayDates.size;
+
+            // Strictly pay Basic Salary for present (attended) days, capped at 26 days
+            const payableBasicDays = Math.min(presentDaysCount, 26);
+            const earnedBasicSalary = Math.round((payableBasicDays * oneDayBasic + Number.EPSILON) * 100) / 100;
+
             let compOffDays = 0;
             let otHoursDeducted = 0;
             let netOtHours = grossOtHours;
@@ -1066,22 +1066,12 @@
 
             if (validLeaveDays > 0) {
                 if (leaveCutMode === 'ot_cut') {
-                    // 1. Month-wide 1-for-1 pairing against distinct worked Sunday dates (2 Sundays = 2 Leaves)
                     compOffDays = Math.min(validLeaveDays, workedSundayDaysCount);
                     const extraLeaves = validLeaveDays - compOffDays;
-
-                    // 2. Waterfall remaining extra leaves against total OT hours (8h per extra leave)
                     const extraLeaveHoursNeeded = extraLeaves * 8;
                     otHoursDeducted = Math.min(grossOtHours, extraLeaveHoursNeeded);
                     netOtHours = Math.round((grossOtHours - otHoursDeducted + Number.EPSILON) * 100) / 100;
 
-                    // 3. Uncovered hours after OT runs out deduct from Basic Salary (Basic / 26)
-                    const uncoveredHours = extraLeaveHoursNeeded - otHoursDeducted;
-                    if (uncoveredHours > 0) {
-                        leaveDeductionAmount = Math.round(((uncoveredHours / 8) * oneDayBasic + Number.EPSILON) * 100) / 100;
-                    }
-
-                    // 4. Assign individual display label to each valid Leave row in the month
                     let remainingCompOffPool = compOffDays;
                     let remainingOtPool = grossOtHours;
 
@@ -1104,22 +1094,10 @@
                                 amtColClass: 'text-emerald-700',
                                 csvAmount: 0
                             };
-                        } else if (remainingOtPool > 0) {
-                            const usedOt = remainingOtPool;
-                            const missingHrs = 8 - usedOt;
-                            const partialCut = Math.round(((missingHrs / 8) * oneDayBasic + Number.EPSILON) * 100) / 100;
-                            remainingOtPool = 0;
-                            leaveAllocationsById[lr.id] = {
-                                otColText: `-${formatHoursHm(usedOt)} + Cut`,
-                                otColClass: 'text-red-600',
-                                amtColText: `-${formatInr(partialCut)}`,
-                                amtColClass: 'text-red-600',
-                                csvAmount: -partialCut
-                            };
                         } else {
                             const fullCut = Math.round((oneDayBasic + Number.EPSILON) * 100) / 100;
                             leaveAllocationsById[lr.id] = {
-                                otColText: '-1 Day Basic',
+                                otColText: 'Absent (No Pay)',
                                 otColClass: 'text-red-600',
                                 amtColText: `-${formatInr(fullCut)}`,
                                 amtColClass: 'text-red-600',
@@ -1128,7 +1106,6 @@
                         }
                     });
                 } else {
-                    // Direct Basic Salary Cut: 1 day wage per valid leave; all weekday & Sunday OT stays intact
                     netOtHours = grossOtHours;
                     leaveDeductionAmount = Math.round((validLeaveDays * oneDayBasic + Number.EPSILON) * 100) / 100;
                     const fullCut = Math.round((oneDayBasic + Number.EPSILON) * 100) / 100;
@@ -1146,10 +1123,13 @@
             }
 
             const netOtPay = Math.round((netOtHours * otRate + Number.EPSILON) * 100) / 100;
-            const netEstimatedSalary = Math.round((monthlyBasic + netOtPay - leaveDeductionAmount + Number.EPSILON) * 100) / 100;
+            const netEstimatedSalary = Math.round((earnedBasicSalary + netOtPay + Number.EPSILON) * 100) / 100;
 
             return {
                 oneDayBasic,
+                presentDaysCount,
+                payableBasicDays,
+                earnedBasicSalary,
                 grossOtHours,
                 validLeaveDays,
                 optionalOffDaysCount,
@@ -1167,7 +1147,7 @@
         }
 
         // =========================================================================
-        // 5. OFFLINE-FIRST STORAGE & SYNC QUEUE ENGINE ('pending_sync')
+        // 6. OFFLINE-FIRST STORAGE & SYNC QUEUE ENGINE ('pending_sync')
         // =========================================================================
         function getSyncQueue() {
             try {
@@ -1186,10 +1166,7 @@
         function enqueueSyncOp(op) {
             const queue = getSyncQueue();
             const filtered = queue.filter(item => !(item.table === op.table && item.recordKey === op.recordKey));
-            filtered.push({
-                ...op,
-                queuedAt: Date.now()
-            });
+            filtered.push({ ...op, queuedAt: Date.now() });
             saveSyncQueue(filtered);
         }
 
@@ -1208,16 +1185,9 @@
                 return;
             }
 
-            if (!navigator.onLine || pendingCount > 0) {
-                pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-800 border border-orange-400/50 text-[10px] font-extrabold text-orange-300 transition btn-tap';
-                dot.className = 'w-2 h-2 rounded-full bg-orange-400';
-                label.textContent = pendingCount > 0 ? `Offline • ${pendingCount} Pending` : 'Offline • 0 Pending';
-                return;
-            }
-
             pill.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-800 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-300 transition btn-tap';
             dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            label.textContent = 'Cloud Synced';
+            label.textContent = pendingCount > 0 ? `Local (${pendingCount})` : 'Local Demo';
         }
 
         function generateUUID() {
@@ -1231,202 +1201,25 @@
             });
         }
 
-        async function processPendingSyncQueue() {
-            const queue = getSyncQueue();
-            if (queue.length === 0) return true;
-            if (!navigator.onLine) return false;
-
-            const remaining = [];
-            for (const op of queue) {
-                try {
-                    if (op.table === 'app_config' && op.action === 'upsert') {
-                        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_config?on_conflict=id`, {
-                            method: 'POST',
-                            headers: { ...SUPABASE_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                            body: JSON.stringify(op.payload)
-                        });
-                        if (!res.ok) throw new Error('Config sync failed');
-                    } else if (op.table === 'app_users' && op.action === 'upsert') {
-                        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_users?on_conflict=emp_id`, {
-                            method: 'POST',
-                            headers: { ...SUPABASE_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                            body: JSON.stringify(op.payload)
-                        });
-                        if (!res.ok) throw new Error('User sync failed');
-                    } else if (op.table === 'attendance_logs' && op.action === 'upsert') {
-                        const res = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?on_conflict=id`, {
-                            method: 'POST',
-                            headers: { ...SUPABASE_HEADERS, 'Prefer': 'resolution=merge-duplicates' },
-                            body: JSON.stringify(op.payload)
-                        });
-                        if (!res.ok) throw new Error('Log upsert failed');
-                    } else if (op.table === 'attendance_logs' && op.action === 'delete') {
-                        // Permanent DELETE in Supabase by row id (with fallback composite filter if date & empId present)
-                        let delUrl = `${SUPABASE_URL}/rest/v1/attendance_logs?id=eq.${encodeURIComponent(op.recordKey)}`;
-                        const res = await fetch(delUrl, {
-                            method: 'DELETE',
-                            headers: SUPABASE_HEADERS
-                        });
-                        if (!res.ok) throw new Error('Log delete failed');
-
-                        if (op.payload && op.payload.emp_id && op.payload.entry_date) {
-                            await fetch(
-                                `${SUPABASE_URL}/rest/v1/attendance_logs?emp_id=eq.${encodeURIComponent(op.payload.emp_id)}&entry_date=eq.${encodeURIComponent(op.payload.entry_date)}&id=eq.${encodeURIComponent(op.recordKey)}`,
-                                { method: 'DELETE', headers: SUPABASE_HEADERS }
-                            ).catch(() => {});
-                        }
-                    }
-                } catch (err) {
-                    remaining.push(op);
-                }
-            }
-
-            saveSyncQueue(remaining);
-            return remaining.length === 0;
-        }
-
-        async function pullGlobalConfigFromCloud() {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/app_config?id=in.(global,global_rates)&select=*`, {
-                method: 'GET',
-                headers: SUPABASE_HEADERS
-            });
-            if (!res.ok) throw new Error('Config fetch failed');
-            const rows = await res.json();
-            const row = rows.find(r => r.id === 'global') || rows[0];
-            if (row && row.skill_rates) {
-                const hrMeta = row.skill_rates._hr_policies || {};
-                globalConfig = {
-                    adminKey: row.admin_key || globalConfig.adminKey || '400814',
-                    sundayMode: hrMeta.sundayMode || globalConfig.sundayMode || 'full_ot',
-                    leaveCutMode: hrMeta.leaveCutMode || globalConfig.leaveCutMode || 'ot_cut',
-                    calendarOverrides: normalizeCalendarOverrides(hrMeta.calendarOverrides, hrMeta.sundayOverrides),
-                    skillRates: normalizeSkillRates(row.skill_rates)
-                };
-                saveGlobalConfigLocal();
-                syncAuthSkillDropdownLabels();
-            }
-        }
-
-        function buildCloudConfigPayload() {
-            return {
-                id: 'global',
-                admin_key: globalConfig.adminKey,
-                skill_rates: {
-                    ...globalConfig.skillRates,
-                    _hr_policies: {
-                        sundayMode: globalConfig.sundayMode,
-                        leaveCutMode: globalConfig.leaveCutMode,
-                        calendarOverrides: globalConfig.calendarOverrides || {}
-                    }
-                }
-            };
-        }
-
         async function runFullSync(silent = false) {
             if (isSyncInProgress) return;
-            if (!navigator.onLine) {
-                updateSyncStatusPill();
-                if (!silent) showToast('Offline — changes saved locally & queued');
-                return;
-            }
-
             isSyncInProgress = true;
             updateSyncStatusPill('syncing');
-
-            try {
-                const allPushed = await processPendingSyncQueue();
-                if (!allPushed) throw new Error('Partial queue failure');
-
-                await pullGlobalConfigFromCloud();
-
-                if (currentUser) {
-                    const userRes = await fetch(`${SUPABASE_URL}/rest/v1/app_users?emp_id=eq.${encodeURIComponent(currentUser.empId)}&select=*`, {
-                        method: 'GET',
-                        headers: SUPABASE_HEADERS
-                    });
-                    if (userRes.ok) {
-                        const uRows = await userRes.json();
-                        if (uRows.length > 0) {
-                            const cloudSkill = uRows[0].skill_type || currentUser.skillType;
-                            const cloudCustomBasic = uRows[0].skill_rates?._custom_basic?.[currentUser.empId] ?? currentUser.customBasic ?? null;
-                            if (cloudSkill !== currentUser.skillType || cloudCustomBasic !== currentUser.customBasic) {
-                                currentUser.skillType = cloudSkill;
-                                currentUser.customBasic = cloudCustomBasic;
-                                userPartition.skillType = cloudSkill;
-                                userPartition.customBasic = cloudCustomBasic;
-                                localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
-                                saveSavedProfile(currentUser);
-                            }
-                        } else {
-                            enqueueSyncOp({
-                                table: 'app_users',
-                                action: 'upsert',
-                                recordKey: currentUser.empId,
-                                payload: {
-                                    emp_id: currentUser.empId,
-                                    full_name: currentUser.name,
-                                    skill_type: currentUser.skillType,
-                                    skill_rates: buildCloudConfigPayload().skill_rates
-                                }
-                            });
-                            await processPendingSyncQueue();
-                        }
-                    }
-
-                    const logsRes = await fetch(`${SUPABASE_URL}/rest/v1/attendance_logs?emp_id=eq.${encodeURIComponent(currentUser.empId)}&order=entry_date.asc`, {
-                        method: 'GET',
-                        headers: SUPABASE_HEADERS
-                    });
-                    if (logsRes.ok) {
-                        const cloudLogs = await logsRes.json();
-                        // Guard against any pending local deletes that have not finished syncing
-                        const pendingDeleteIds = new Set(
-                            getSyncQueue()
-                                .filter(op => op.table === 'attendance_logs' && op.action === 'delete')
-                                .map(op => op.recordKey)
-                        );
-                        userPartition.entries = cloudLogs
-                            .filter(r => !pendingDeleteIds.has(r.id))
-                            .map(r => ({
-                                id: r.id,
-                                date: r.entry_date,
-                                day: r.day_name || getWeekdayFromISO(r.entry_date),
-                                shift: r.shift || 'Day',
-                                inTime: r.in_time || '',
-                                outTime: r.out_time || '',
-                                ot: parseFloat(r.ot_hours) || 0,
-                                amount: parseFloat(r.amount) || 0
-                            }));
-                    }
-
-                    saveUserPartitionLocal();
-                    renderDashboard();
-                } else {
-                    updateSignupRatePreview();
-                }
-
-                updateSyncStatusPill();
-                if (!silent) showToast('All records synced with Supabase!');
-            } catch (err) {
-                console.warn('Sync postponed:', err);
-                updateSyncStatusPill();
-                if (!silent) showToast('Saved locally — will retry when online');
-            } finally {
+            setTimeout(() => {
                 isSyncInProgress = false;
-            }
+                updateSyncStatusPill();
+                if (!silent) showToast('Preview running in Local Demo mode — all changes saved!');
+            }, 300);
         }
 
         // =========================================================================
-        // 6. LOCALSTORAGE HELPERS
+        // 7. LOCALSTORAGE HELPERS
         // =========================================================================
         function normalizeSkillRates(rawRates) {
             const out = {};
             ['high_skilled', 'skilled', 'semi_skilled', 'unskilled'].forEach(k => {
                 const basic = parseFloat(rawRates?.[k]?.monthlyBasic) || DEFAULT_SKILL_RATES[k].monthlyBasic;
-                out[k] = {
-                    monthlyBasic: basic,
-                    otRate: calcHourlyOtRate(basic)
-                };
+                out[k] = { monthlyBasic: basic, otRate: calcHourlyOtRate(basic) };
             });
             return out;
         }
@@ -1474,14 +1267,14 @@
                     const parsed = JSON.parse(raw);
                     userPartition = {
                         fullName: parsed.fullName || '',
-                        skillType: parsed.skillType || 'skilled',
+                        skillType: parsed.skillType || 'semi_skilled',
                         customBasic: parsed.customBasic ?? null,
                         entries: Array.isArray(parsed.entries) ? parsed.entries : []
                     };
                     return true;
                 }
             } catch (e) {}
-            userPartition = { fullName: '', skillType: 'skilled', customBasic: null, entries: [] };
+            userPartition = { fullName: '', skillType: 'semi_skilled', customBasic: null, entries: [] };
             return false;
         }
 
@@ -1509,7 +1302,7 @@
         }
 
         // =========================================================================
-        // 7. SCREEN 1: AUTHENTICATION (LOG IN vs. NEW ACCOUNT)
+        // 8. SCREEN 1: AUTHENTICATION (LOG IN vs. NEW ACCOUNT)
         // =========================================================================
         function switchAuthTab(mode) {
             authTabMode = mode;
@@ -1535,14 +1328,12 @@
                 subtitle.innerHTML = 'First time here? Enter your <strong>Full Name</strong>, <strong>6-Digit ID</strong>, and <strong>Skill Type</strong>.';
                 submitBtn.textContent = 'Create Account & Open →';
                 syncAuthSkillDropdownLabels();
-                if (navigator.onLine) {
-                    pullGlobalConfigFromCloud().catch(() => {});
-                }
             }
         }
 
         function openAuthView() {
             document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.add('flex');
             document.getElementById('appShell').classList.add('hidden');
             document.getElementById('appShell').classList.remove('flex');
             switchAuthTab('login');
@@ -1588,7 +1379,6 @@
             const customBasicRaw = parseFloat(document.getElementById('authCustomBasic').value);
             const customBasic = (!isNaN(customBasicRaw) && customBasicRaw > 0) ? customBasicRaw : null;
             const errEl = document.getElementById('authErrorMsg');
-            const submitBtn = document.getElementById('authSubmitBtn');
 
             errEl.classList.add('hidden');
 
@@ -1598,90 +1388,45 @@
                 return;
             }
 
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Please wait...';
+            const hasLocal = loadUserPartitionLocal(empId);
+            const existingName = hasLocal ? userPartition.fullName : '';
 
-            try {
-                const hasLocal = loadUserPartitionLocal(empId);
-                let cloudUser = null;
-
-                if (navigator.onLine) {
-                    try {
-                        await pullGlobalConfigFromCloud();
-                        const res = await fetch(`${SUPABASE_URL}/rest/v1/app_users?emp_id=eq.${encodeURIComponent(empId)}&select=*`, {
-                            method: 'GET',
-                            headers: SUPABASE_HEADERS
-                        });
-                        if (res.ok) {
-                            const rows = await res.json();
-                            if (rows.length > 0) cloudUser = rows[0];
-                        }
-                    } catch (err) {}
+            if (authTabMode === 'login') {
+                if (!existingName) {
+                    errEl.textContent = `No local account found for ID ${empId}. Tap the saved chip below or switch to "New Account".`;
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (existingName.trim().toLowerCase() !== fullName.toLowerCase()) {
+                    errEl.textContent = `ID ${empId} belongs to "${existingName}". Please enter the matching Full Name.`;
+                    errEl.classList.remove('hidden');
+                    return;
                 }
 
-                const existingName = cloudUser?.full_name || (hasLocal ? userPartition.fullName : '');
-
-                if (authTabMode === 'login') {
-                    if (!existingName) {
-                        errEl.textContent = navigator.onLine
-                            ? `No account found for ID ${empId}. Tap "New Account" above to register.`
-                            : `ID ${empId} is not cached offline on this phone. Connect to internet or tap "New Account".`;
-                        errEl.classList.remove('hidden');
-                        return;
-                    }
-                    if (existingName.trim().toLowerCase() !== fullName.toLowerCase()) {
-                        errEl.textContent = `ID ${empId} belongs to "${existingName}". Please enter the matching Full Name.`;
-                        errEl.classList.remove('hidden');
-                        return;
-                    }
-
-                    const activeSkill = cloudUser?.skill_type || userPartition.skillType || 'skilled';
-                    const activeCustomBasic = cloudUser?.skill_rates?._custom_basic?.[empId] ?? userPartition.customBasic ?? null;
-                    currentUser = { empId, name: existingName, skillType: activeSkill, customBasic: activeCustomBasic };
-                    localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
-                    saveSavedProfile(currentUser);
-                    saveUserPartitionLocal();
-
-                    openDashboardView();
-                    await runFullSync(true);
-                    showToast(`Welcome back, ${existingName}`);
-                } else {
-                    if (existingName) {
-                        errEl.textContent = `ID ${empId} is already registered to "${existingName}". Switch to "Log In" tab.`;
-                        errEl.classList.remove('hidden');
-                        return;
-                    }
-
-                    userPartition = { fullName, skillType: chosenSkill, customBasic, entries: [] };
-                    currentUser = { empId, name: fullName, skillType: chosenSkill, customBasic };
-                    localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
-                    saveSavedProfile(currentUser);
-                    saveUserPartitionLocal();
-
-                    const userRatesPayload = buildCloudConfigPayload().skill_rates;
-                    if (customBasic) {
-                        userRatesPayload._custom_basic = { [empId]: customBasic };
-                    }
-
-                    enqueueSyncOp({
-                        table: 'app_users',
-                        action: 'upsert',
-                        recordKey: empId,
-                        payload: {
-                            emp_id: empId,
-                            full_name: fullName,
-                            skill_type: chosenSkill,
-                            skill_rates: userRatesPayload
-                        }
-                    });
-
-                    openDashboardView();
-                    await runFullSync(true);
-                    showToast(`Account created for ${fullName}`);
+                currentUser = {
+                    empId,
+                    name: existingName,
+                    skillType: userPartition.skillType || 'semi_skilled',
+                    customBasic: userPartition.customBasic ?? null
+                };
+                localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
+                saveSavedProfile(currentUser);
+                openDashboardView();
+                showToast(`Welcome back, ${existingName}`);
+            } else {
+                if (existingName) {
+                    errEl.textContent = `ID ${empId} is already registered to "${existingName}". Switch to "Log In" tab.`;
+                    errEl.classList.remove('hidden');
+                    return;
                 }
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = authTabMode === 'login' ? 'Log In to Sheet →' : 'Create Account & Open →';
+
+                userPartition = { fullName, skillType: chosenSkill, customBasic, entries: [] };
+                currentUser = { empId, name: fullName, skillType: chosenSkill, customBasic };
+                localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
+                saveSavedProfile(currentUser);
+                saveUserPartitionLocal();
+                openDashboardView();
+                showToast(`Account created for ${fullName}`);
             }
         }
 
@@ -1719,10 +1464,11 @@
         }
 
         // =========================================================================
-        // 8. SCREEN 2: DASHBOARD & ROW-BY-ROW SETTLEMENT RENDERER
+        // 9. SCREEN 2: DASHBOARD & ROW-BY-ROW SETTLEMENT RENDERER
         // =========================================================================
         function openDashboardView() {
             document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('flex');
             document.getElementById('appShell').classList.remove('hidden');
             document.getElementById('appShell').classList.add('flex');
             updateSyncStatusPill();
@@ -1730,14 +1476,11 @@
         }
 
         function getCurrentRates() {
-            const skillKey = currentUser?.skillType || 'skilled';
+            const skillKey = currentUser?.skillType || 'semi_skilled';
             const tierRate = globalConfig.skillRates[skillKey] || DEFAULT_SKILL_RATES[skillKey];
             const customBasic = parseFloat(currentUser?.customBasic);
             if (!isNaN(customBasic) && customBasic > 0) {
-                return {
-                    monthlyBasic: customBasic,
-                    otRate: calcHourlyOtRate(customBasic)
-                };
+                return { monthlyBasic: customBasic, otRate: calcHourlyOtRate(customBasic) };
             }
             return tierRate;
         }
@@ -1769,7 +1512,7 @@
         function isWithinTwoYearCalendarWindow(year, monthIndex) {
             const now = new Date();
             const startSerial = now.getFullYear() * 12 + now.getMonth();
-            const endSerial = startSerial + 24; // Current month through +24 months (next 2 years)
+            const endSerial = startSerial + 24;
             const targetSerial = year * 12 + monthIndex;
             return targetSerial >= startSerial && targetSerial <= endSerial;
         }
@@ -1778,18 +1521,14 @@
             const userRows = userPartition.entries.filter(e => e.date.startsWith(monthPrefix));
             const userRowsByDate = new Map();
             userRows.forEach(r => {
-                if (!userRowsByDate.has(r.date)) {
-                    userRowsByDate.set(r.date, []);
-                }
+                if (!userRowsByDate.has(r.date)) userRowsByDate.set(r.date, []);
                 userRowsByDate.get(r.date).push({ ...r, isAutoHoliday: false, isAutoCalendarBlank: false });
             });
 
             const [yStr, mStr] = monthPrefix.split('-');
             const year = parseInt(yStr, 10);
             const monthIndex = parseInt(mStr, 10) - 1;
-            const daysInMonth = (!isNaN(year) && !isNaN(monthIndex))
-                ? new Date(year, monthIndex + 1, 0).getDate()
-                : 0;
+            const daysInMonth = (!isNaN(year) && !isNaN(monthIndex)) ? new Date(year, monthIndex + 1, 0).getDate() : 0;
             const autoPopulateAllDates = isWithinTwoYearCalendarWindow(year, monthIndex);
 
             const merged = [];
@@ -1805,27 +1544,14 @@
                         const ov = (globalConfig.calendarOverrides || {})[isoDate];
                         if (ov && (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday')) {
                             merged.push({
-                                id: `auto_holiday_${isoDate}`,
-                                date: isoDate,
-                                day: getWeekdayFromISO(isoDate),
-                                shift: 'Holiday',
-                                ot: 0,
-                                amount: 0,
-                                isAutoHoliday: true,
-                                isAutoCalendarBlank: false,
-                                holidayLabel: ov.label || 'Festival Holiday',
-                                holidayType: ov.type
+                                id: `auto_holiday_${isoDate}`, date: isoDate, day: getWeekdayFromISO(isoDate),
+                                shift: 'Holiday', ot: 0, amount: 0, isAutoHoliday: true, isAutoCalendarBlank: false,
+                                holidayLabel: ov.label || 'Festival Holiday', holidayType: ov.type
                             });
                         } else {
                             merged.push({
-                                id: `auto_blank_${isoDate}`,
-                                date: isoDate,
-                                day: getWeekdayFromISO(isoDate),
-                                shift: '',
-                                ot: 0,
-                                amount: 0,
-                                isAutoHoliday: false,
-                                isAutoCalendarBlank: true
+                                id: `auto_blank_${isoDate}`, date: isoDate, day: getWeekdayFromISO(isoDate),
+                                shift: '', ot: 0, amount: 0, isAutoHoliday: false, isAutoCalendarBlank: true
                             });
                         }
                     }
@@ -1833,22 +1559,11 @@
             } else {
                 userRows.forEach(r => merged.push({ ...r, isAutoHoliday: false, isAutoCalendarBlank: false }));
                 Object.entries(globalConfig.calendarOverrides || {}).forEach(([isoDate, ov]) => {
-                    if (
-                        isoDate.startsWith(monthPrefix) &&
-                        (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday') &&
-                        !userRowsByDate.has(isoDate)
-                    ) {
+                    if (isoDate.startsWith(monthPrefix) && (ov.type === 'festival_holiday' || ov.type === 'sunday_holiday') && !userRowsByDate.has(isoDate)) {
                         merged.push({
-                            id: `auto_holiday_${isoDate}`,
-                            date: isoDate,
-                            day: getWeekdayFromISO(isoDate),
-                            shift: 'Holiday',
-                            ot: 0,
-                            amount: 0,
-                            isAutoHoliday: true,
-                            isAutoCalendarBlank: false,
-                            holidayLabel: ov.label || 'Festival Holiday',
-                            holidayType: ov.type
+                            id: `auto_holiday_${isoDate}`, date: isoDate, day: getWeekdayFromISO(isoDate),
+                            shift: 'Holiday', ot: 0, amount: 0, isAutoHoliday: true, isAutoCalendarBlank: false,
+                            holidayLabel: ov.label || 'Festival Holiday', holidayType: ov.type
                         });
                     }
                 });
@@ -1860,8 +1575,8 @@
         function renderDashboard() {
             if (!currentUser) return;
 
-            const skillKey = currentUser.skillType || 'skilled';
-            const skillName = SKILL_LABELS[skillKey] || 'Skilled';
+            const skillKey = currentUser.skillType || 'semi_skilled';
+            const skillName = SKILL_LABELS[skillKey] || 'Semi-Skilled';
             const rates = getCurrentRates();
             const otRate = rates.otRate;
             const monthlyBasic = rates.monthlyBasic;
@@ -1873,11 +1588,8 @@
             document.getElementById('currentMonthLabel').textContent = `${MONTHS_LONG[viewMonth]} ${viewYear}`;
             const horizonBadge = document.getElementById('calendarHorizonBadge');
             if (horizonBadge) {
-                if (isWithinTwoYearCalendarWindow(viewYear, viewMonth)) {
-                    horizonBadge.classList.remove('hidden');
-                } else {
-                    horizonBadge.classList.add('hidden');
-                }
+                if (isWithinTwoYearCalendarWindow(viewYear, viewMonth)) horizonBadge.classList.remove('hidden');
+                else horizonBadge.classList.add('hidden');
             }
             document.getElementById('tableRatePill').textContent = `Rate: ₹${otRate.toFixed(2)}/hr`;
 
@@ -1885,7 +1597,6 @@
             const rows = getMergedMonthDisplayRows(monthPrefix);
             const summary = calculateMonthlyPayrollSummary(rows, monthlyBasic, otRate);
 
-            // Update HR Policy Banner on Dashboard
             document.getElementById('activeSundayPolicyTag').textContent =
                 summary.sundayMode === 'normal_day' ? '☀ Sunday: Working Day' : '☀ Sunday: Optional Off / Full OT';
 
@@ -1926,9 +1637,7 @@
                     if (row.isAutoCalendarBlank) {
                         const tr = document.createElement('tr');
                         tr.onclick = () => openEntryModalForDate(row.date);
-                        const blankBg = isSunday
-                            ? 'bg-red-50/35 hover:bg-yellow-50'
-                            : (idx % 2 === 0 ? 'bg-white hover:bg-yellow-50' : 'bg-slate-50/70 hover:bg-yellow-50');
+                        const blankBg = isSunday ? 'bg-red-50/35 hover:bg-yellow-50' : (idx % 2 === 0 ? 'bg-white hover:bg-yellow-50' : 'bg-slate-50/70 hover:bg-yellow-50');
                         tr.className = `${blankBg} active:bg-yellow-100 cursor-pointer transition-colors`;
                         tr.innerHTML = `
                             <td class="excel-cell py-2.5 px-1 font-extrabold text-blue-700 underline decoration-dotted underline-offset-2">${formatShortDate(row.date)}</td>
@@ -1989,9 +1698,7 @@
 
                     if (!isLeave) workingDaysCount += 1;
 
-                    const shiftSelectColor = isLeave
-                        ? (policy.isPaidHolidayOff ? 'bg-sky-200 text-sky-950' : 'bg-red-100 text-red-700')
-                        : (isNight ? 'text-indigo-700' : 'text-amber-700');
+                    const shiftSelectColor = isLeave ? (policy.isPaidHolidayOff ? 'bg-sky-200 text-sky-950' : 'bg-red-100 text-red-700') : (isNight ? 'text-indigo-700' : 'text-amber-700');
                     const shiftSelectHtml = `
                         <select aria-label="Shift for ${row.date}" onchange="handleInlineTableChange('${row.date}', 'shift', this.value)"
                             class="w-full py-1 px-0.5 rounded bg-transparent text-[11px] font-extrabold ${shiftSelectColor} text-center focus:bg-yellow-100 focus:outline-none">
@@ -2015,10 +1722,8 @@
                             amtCellHtml = `<span class="font-extrabold text-emerald-700">₹0 (No Cut)</span>`;
                         } else {
                             const alloc = summary.leaveAllocationsById[row.id] || {
-                                otColText: '-1 Day Basic',
-                                otColClass: 'text-red-600',
-                                amtColText: `-${formatInr(summary.oneDayBasic)}`,
-                                amtColClass: 'text-red-600'
+                                otColText: '-1 Day Basic', otColClass: 'text-red-600',
+                                amtColText: `-${formatInr(summary.oneDayBasic)}`, amtColClass: 'text-red-600'
                             };
                             otCellHtml = `<span class="text-[11px] font-extrabold ${alloc.otColClass}">${escapeHTML(alloc.otColText)}</span>`;
                             amtCellHtml = `<span class="font-extrabold ${alloc.amtColClass}">${escapeHTML(alloc.amtColText)}</span>`;
@@ -2027,9 +1732,7 @@
 
                     const tr = document.createElement('tr');
                     tr.onclick = () => openEntryModal(row.id);
-                    const rowBg = isLeave
-                        ? (policy.isPaidHolidayOff ? 'bg-sky-50/70' : 'bg-red-50/60')
-                        : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50');
+                    const rowBg = isLeave ? (policy.isPaidHolidayOff ? 'bg-sky-50/70' : 'bg-red-50/60') : (idx % 2 === 0 ? 'bg-white' : 'bg-slate-50');
                     tr.className = `${rowBg} hover:bg-yellow-50 active:bg-yellow-100 cursor-pointer transition-colors`;
 
                     tr.innerHTML = `
@@ -2043,19 +1746,19 @@
                 });
             }
 
-            // Update 2x2 Summary Cards
+            // Card 1: Monthly Basic
             document.getElementById('cardMonthlyBasic').textContent = formatInr(monthlyBasic);
             document.getElementById('cardDailyWageSub').textContent = `1 Day = ${formatInr(summary.oneDayBasic)} (÷26)`;
 
+            // Card 2: Net Payable OT
             document.getElementById('cardTotalOtHours').textContent = formatHoursHm(summary.netOtHours);
             if (summary.otHoursDeducted > 0) {
-                document.getElementById('cardTotalOtSub').textContent =
-                    `Gross ${summary.grossOtHours.toFixed(1)}h - ${summary.otHoursDeducted.toFixed(1)}h Leave = ${formatInr(summary.netOtPay)}`;
+                document.getElementById('cardTotalOtSub').textContent = `Gross ${summary.grossOtHours.toFixed(1)}h - ${summary.otHoursDeducted.toFixed(1)}h Leave = ${formatInr(summary.netOtPay)}`;
             } else {
-                document.getElementById('cardTotalOtSub').textContent =
-                    `OT Pay: ${formatInr(summary.netOtPay)} (@ ₹${otRate.toFixed(2)}/h)`;
+                document.getElementById('cardTotalOtSub').textContent = `OT Pay: ${formatInr(summary.netOtPay)} (@ ₹${otRate.toFixed(2)}/h)`;
             }
 
+            // Card 3: Leave Deduction
             const leaveBox = document.getElementById('cardLeaveBox');
             const leaveDedEl = document.getElementById('cardLeaveDeduction');
             if (summary.leaveDeductionAmount > 0) {
@@ -2067,37 +1770,29 @@
                 leaveDedEl.className = 'mt-1 text-base font-extrabold text-slate-900';
                 leaveDedEl.textContent = '₹0';
             }
-            document.getElementById('cardLeaveSub').textContent =
-                `${summary.validLeaveDays} Leave • ${summary.compOffDays}/${summary.workedSundayDaysCount} Sun Comp-Off`;
+            document.getElementById('cardLeaveSub').textContent = `${summary.validLeaveDays} Leave • ${summary.compOffDays}/${summary.workedSundayDaysCount} Sun Comp-Off`;
 
+            // Card 4: Net Estimated Salary (Strictly Present Days capped at 26 + Net OT)
             document.getElementById('cardEstimatedPay').textContent = formatInr(summary.netEstimatedSalary);
             document.getElementById('cardPolicySub').textContent =
-                summary.leaveDeductionAmount > 0
-                    ? `Basic + ${formatInr(summary.netOtPay)} - ${formatInr(summary.leaveDeductionAmount)}`
-                    : `Basic + ${formatInr(summary.netOtPay)} (${workingDaysCount}d)`;
+                `${summary.payableBasicDays}/26d (${formatInr(summary.earnedBasicSalary)}) + ${formatInr(summary.netOtPay)} OT`;
 
+            // Table Footer
             document.getElementById('footDays').textContent = `${workingDaysCount}d / ${summary.validLeaveDays}L`;
             document.getElementById('footOt').textContent = formatHoursHm(summary.netOtHours);
             document.getElementById('footDec').textContent = `${summary.netOtHours.toFixed(1)}h`;
-            document.getElementById('footAmt').textContent = summary.leaveDeductionAmount > 0
-                ? `${formatInr(summary.netOtPay)} (-${formatInr(summary.leaveDeductionAmount)})`
-                : formatInr(summary.netOtPay);
+            document.getElementById('footAmt').textContent = formatInr(summary.netOtPay);
         }
 
         function changeMonth(delta) {
             viewMonth += delta;
-            if (viewMonth > 11) {
-                viewMonth = 0;
-                viewYear++;
-            } else if (viewMonth < 0) {
-                viewMonth = 11;
-                viewYear--;
-            }
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            else if (viewMonth < 0) { viewMonth = 11; viewYear--; }
             renderDashboard();
         }
 
         // =========================================================================
-        // 9. ENTRY MODAL: AUTO-WEEKDAY, 1-TAP PRESETS & 2-DAY STREAK
+        // 10. ENTRY MODAL: AUTO-WEEKDAY, 1-TAP PRESETS & 2-DAY STREAK
         // =========================================================================
         function formatISODate(d) {
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2123,8 +1818,7 @@
         function onEntryDateChange() {
             const iso = document.getElementById('entryDate').value;
             if (iso) {
-                const dayName = getWeekdayFromISO(iso);
-                updateWeekdayDisplay(iso, dayName);
+                updateWeekdayDisplay(iso, getWeekdayFromISO(iso));
                 refreshSundayAndLeaveNotices();
                 const currentShift = document.getElementById('entryShift').value;
                 if (currentShift !== 'Leave') {
@@ -2182,18 +1876,17 @@
                     leaveNotice.className = 'p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-900 space-y-1';
                     if (globalConfig.leaveCutMode === 'ot_cut') {
                         leaveNotice.innerHTML = `
-                            <div class="uppercase text-[10px] tracking-wider text-red-700">HR Leave Waterfall: Sunday Comp-Off → 8h OT → Basic Cut</div>
-                            <div>• <strong>1 Worked Sunday = 1 Comp-Off Day</strong> (all 12h Sunday OT stays intact).</div>
-                            <div>• Extra leaves deduct <strong>8h 00m</strong> from OT hours, or <strong>-${formatInr(oneDayCut)}</strong> if OT runs out.</div>
+                            <div class="uppercase text-[10px] tracking-wider text-red-700">HR Leave Waterfall: Sunday Comp-Off → 8h OT → No Pay</div>
+                            <div>• <strong>1 Worked Sunday = 1 Comp-Off Day</strong> (all Sunday OT stays intact).</div>
+                            <div>• Extra leaves deduct <strong>8h 00m</strong> from OT hours, or <strong>Absent (No Pay)</strong> if OT runs out.</div>
                         `;
                     } else {
                         leaveNotice.innerHTML = `
                             <div class="uppercase text-[10px] tracking-wider text-red-700">HR Leave Policy: Direct Basic Salary Cut</div>
-                            <div>• 1 Day Basic Wage (<strong>-${formatInr(oneDayCut)}</strong>) will be deducted from monthly Basic Salary.</div>
+                            <div>• 1 Day Basic Wage (<strong>-${formatInr(oneDayCut)}</strong>) is excluded from Basic Salary.</div>
                             <div>• All earned weekday and Sunday OT hours remain 100% paid.</div>
                         `;
                     }
-
                     previewCard.className = 'p-3.5 rounded-2xl bg-red-50 border-2 border-red-300 space-y-1 text-xs';
                     document.getElementById('previewEntryLabel1').textContent = 'Attendance Status:';
                     document.getElementById('previewEntryLabel1').className = 'font-bold text-red-900';
@@ -2201,9 +1894,7 @@
                     document.getElementById('previewEntryLabel2').textContent = 'Policy Impact:';
                     document.getElementById('previewEntryLabel2').className = 'font-bold text-red-900';
                     document.getElementById('previewEntryAmtText').className = 'text-red-700 font-extrabold';
-                    document.getElementById('previewEntryAmtText').textContent = globalConfig.leaveCutMode === 'ot_cut'
-                        ? '1 Sun Comp-Off or -8h OT'
-                        : `-${formatInr(oneDayCut)} Basic Cut`;
+                    document.getElementById('previewEntryAmtText').textContent = globalConfig.leaveCutMode === 'ot_cut' ? '1 Sun Comp-Off or -8h OT' : `-${formatInr(oneDayCut)} Basic Cut`;
                 }
 
                 document.getElementById('entryOtHours').value = 0;
@@ -2224,13 +1915,8 @@
 
         function selectEntryShift(shiftType) {
             const shiftSelect = document.getElementById('entryShift');
-            if (shiftSelect) {
-                shiftSelect.value = shiftType;
-            }
-
-            if (shiftType !== 'Leave') {
-                renderPunchPresetButtons(shiftType);
-            }
+            if (shiftSelect) shiftSelect.value = shiftType;
+            if (shiftType !== 'Leave') renderPunchPresetButtons(shiftType);
             refreshSundayAndLeaveNotices();
         }
 
@@ -2275,14 +1961,8 @@
                 if (existing) {
                     userPartition.entries = userPartition.entries.filter(item => item.id !== existing.id);
                     saveUserPartitionLocal();
-                    enqueueSyncOp({
-                        table: 'attendance_logs',
-                        action: 'delete',
-                        recordKey: existing.id,
-                        payload: { id: existing.id, emp_id: currentUser.empId, entry_date: isoDate }
-                    });
                     renderDashboard();
-                    if (navigator.onLine) await runFullSync(true);
+                    showToast(`${formatShortDate(isoDate)} cleared`);
                 }
                 return;
             }
@@ -2295,48 +1975,14 @@
             const amount = isLeave ? 0 : Math.round((ot * rate + Number.EPSILON) * 100) / 100;
             const recordId = existing?.id || generateUUID();
 
-            const entryObj = {
-                id: recordId,
-                date: isoDate,
-                day,
-                shift,
-                inTime: isLeave ? '' : (existing?.inTime || ''),
-                outTime: isLeave ? '' : (existing?.outTime || ''),
-                ot,
-                amount
-            };
+            const entryObj = { id: recordId, date: isoDate, day, shift, inTime: isLeave ? '' : (existing?.inTime || ''), outTime: isLeave ? '' : (existing?.outTime || ''), ot, amount };
 
-            if (existingIdx !== -1) {
-                userPartition.entries[existingIdx] = entryObj;
-            } else {
-                userPartition.entries.push(entryObj);
-            }
+            if (existingIdx !== -1) userPartition.entries[existingIdx] = entryObj;
+            else userPartition.entries.push(entryObj);
 
             saveUserPartitionLocal();
-            enqueueSyncOp({
-                table: 'attendance_logs',
-                action: 'upsert',
-                recordKey: recordId,
-                payload: {
-                    id: recordId,
-                    emp_id: currentUser.empId,
-                    entry_date: isoDate,
-                    day_name: day,
-                    shift: shift,
-                    in_time: entryObj.inTime,
-                    out_time: entryObj.outTime,
-                    ot_hours: ot,
-                    amount: amount
-                }
-            });
-
             renderDashboard();
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast(`${formatShortDate(isoDate)} updated (${shift}${isLeave ? '' : ` • ${formatHoursHm(ot)}`})`);
-            } else {
-                showToast('Saved offline — queued for sync');
-            }
+            showToast(`${formatShortDate(isoDate)} updated (${shift}${isLeave ? '' : ` • ${formatHoursHm(ot)}`})`);
         }
 
         function renderPunchPresetButtons(shiftType) {
@@ -2385,9 +2031,7 @@
 
         function applyStreakSuggestion() {
             if (!streakSuggestion) return;
-            if (document.getElementById('entryShift').value === 'Leave') {
-                selectEntryShift('Day');
-            }
+            if (document.getElementById('entryShift').value === 'Leave') selectEntryShift('Day');
             document.getElementById('entryInTime').value = streakSuggestion.inTime;
             document.getElementById('entryOutTime').value = streakSuggestion.outTime;
             setEntryOtDropdownValue(streakSuggestion.ot);
@@ -2416,9 +2060,8 @@
                 setEntryOtDropdownValue(Math.max(0, slabs * 0.5));
             } else {
                 const extraMins = totalWorkedMins - (9 * 60);
-                if (extraMins <= 0) {
-                    setEntryOtDropdownValue(0);
-                } else {
+                if (extraMins <= 0) setEntryOtDropdownValue(0);
+                else {
                     const slabs = Math.floor((extraMins + 25) / 30);
                     setEntryOtDropdownValue(Math.max(0, slabs * 0.5));
                 }
@@ -2468,9 +2111,7 @@
                 document.getElementById('entryId').value = '';
 
                 const now = new Date();
-                const defaultDate = (now.getFullYear() === viewYear && now.getMonth() === viewMonth)
-                    ? now
-                    : new Date(viewYear, viewMonth, 1);
+                const defaultDate = (now.getFullYear() === viewYear && now.getMonth() === viewMonth) ? now : new Date(viewYear, viewMonth, 1);
                 const iso = prefillIsoDate || formatISODate(defaultDate);
                 document.getElementById('entryDate').value = iso;
                 updateWeekdayDisplay(iso, getWeekdayFromISO(iso));
@@ -2489,9 +2130,7 @@
                     setEntryOtDropdownValue(streakSuggestion.ot);
                 } else {
                     streakBanner.classList.add('hidden');
-                    const firstPreset = policy.isFullOtIfWorked
-                        ? COMPANY_PUNCH_PRESETS.HolidayFullOt[0]
-                        : COMPANY_PUNCH_PRESETS[autoShift][0];
+                    const firstPreset = policy.isFullOtIfWorked ? COMPANY_PUNCH_PRESETS.HolidayFullOt[0] : COMPANY_PUNCH_PRESETS[autoShift][0];
                     document.getElementById('entryInTime').value = firstPreset.inTime;
                     document.getElementById('entryOutTime').value = firstPreset.outTime;
                     setEntryOtDropdownValue(firstPreset.ot);
@@ -2521,10 +2160,7 @@
             if (!date) return;
 
             const [y, m] = date.split('-').map(Number);
-            if (y && m) {
-                viewYear = y;
-                viewMonth = m - 1;
-            }
+            if (y && m) { viewYear = y; viewMonth = m - 1; }
 
             const recordId = existingId || generateUUID();
             const entryObj = { id: recordId, date, day, shift, inTime, outTime, ot, amount };
@@ -2542,68 +2178,24 @@
                 }
             }
 
-            const finalRecordId = entryObj.id;
             saveUserPartitionLocal();
-            enqueueSyncOp({
-                table: 'attendance_logs',
-                action: 'upsert',
-                recordKey: finalRecordId,
-                payload: {
-                    id: finalRecordId,
-                    emp_id: currentUser.empId,
-                    entry_date: date,
-                    day_name: day,
-                    shift: shift,
-                    in_time: inTime,
-                    out_time: outTime,
-                    ot_hours: ot,
-                    amount: amount
-                }
-            });
-
             closeEntryModal();
             renderDashboard();
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Saved & synced to Supabase!');
-            } else {
-                showToast('Saved offline — will auto-sync when online');
-            }
+            showToast('Attendance entry saved!');
         }
 
         async function deleteCurrentEntry() {
             const id = document.getElementById('entryId').value;
             if (!id) return;
-
-            const targetEntry = userPartition.entries.find(item => item.id === id);
             userPartition.entries = userPartition.entries.filter(item => item.id !== id);
             saveUserPartitionLocal();
-
-            enqueueSyncOp({
-                table: 'attendance_logs',
-                action: 'delete',
-                recordKey: id,
-                payload: {
-                    id,
-                    emp_id: currentUser?.empId || '',
-                    entry_date: targetEntry?.date || ''
-                }
-            });
-
             closeEntryModal();
             renderDashboard();
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Entry permanently deleted from database');
-            } else {
-                showToast('Deleted locally — queued in pending_sync');
-            }
+            showToast('Entry deleted');
         }
 
         // =========================================================================
-        // 10. SETTINGS MODAL: USER PROFILE vs. ADMIN CONTROL
+        // 11. SETTINGS MODAL: USER PROFILE vs. ADMIN CONTROL
         // =========================================================================
         function openSettingsModal() {
             switchSettingsTab('user');
@@ -2649,14 +2241,13 @@
 
         function populateUserSettingsPane() {
             if (!currentUser) return;
-            const skillKey = currentUser.skillType || 'skilled';
+            const skillKey = currentUser.skillType || 'semi_skilled';
             const rates = getCurrentRates();
             document.getElementById('setUserNameId').textContent = `${currentUser.name} (${currentUser.empId})`;
-            document.getElementById('setUserSkillBadge').textContent = SKILL_LABELS[skillKey] || 'Skilled';
+            document.getElementById('setUserSkillBadge').textContent = SKILL_LABELS[skillKey] || 'Semi-Skilled';
             document.getElementById('setSelfSkillSelect').value = skillKey;
             document.getElementById('setSelfCustomBasic').value = currentUser.customBasic || '';
-            document.getElementById('setSelfRateReadout').textContent =
-                `₹${rates.monthlyBasic.toLocaleString('en-IN')} • ₹${rates.otRate.toFixed(2)}/hr`;
+            document.getElementById('setSelfRateReadout').textContent = `₹${rates.monthlyBasic.toLocaleString('en-IN')} • ₹${rates.otRate.toFixed(2)}/hr`;
         }
 
         function previewSelfSkillChange() {
@@ -2665,9 +2256,7 @@
             const tierRate = globalConfig.skillRates[chosen] || DEFAULT_SKILL_RATES[chosen];
             const effectiveBasic = (!isNaN(customVal) && customVal > 0) ? customVal : tierRate.monthlyBasic;
             const effectiveOt = calcHourlyOtRate(effectiveBasic);
-
-            document.getElementById('setSelfRateReadout').textContent =
-                `₹${effectiveBasic.toLocaleString('en-IN')} • ₹${effectiveOt.toFixed(2)}/hr`;
+            document.getElementById('setSelfRateReadout').textContent = `₹${effectiveBasic.toLocaleString('en-IN')} • ₹${effectiveOt.toFixed(2)}/hr`;
         }
 
         async function saveSelfSkillType() {
@@ -2683,36 +2272,11 @@
             localStorage.setItem(KEY_ACTIVE_USER, JSON.stringify(currentUser));
             saveSavedProfile(currentUser);
             saveUserPartitionLocal();
-
-            const userRatesPayload = buildCloudConfigPayload().skill_rates;
-            if (customBasic) {
-                userRatesPayload._custom_basic = { [currentUser.empId]: customBasic };
-            }
-
-            enqueueSyncOp({
-                table: 'app_users',
-                action: 'upsert',
-                recordKey: currentUser.empId,
-                payload: {
-                    emp_id: currentUser.empId,
-                    full_name: currentUser.name,
-                    skill_type: newSkill,
-                    skill_rates: userRatesPayload
-                }
-            });
-
             populateUserSettingsPane();
             renderDashboard();
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Profile & salary settings saved & synced!');
-            } else {
-                showToast('Saved locally — queued for sync');
-            }
+            showToast('Profile & salary settings saved!');
         }
 
-        // --- ADMIN PANEL ---
         function unlockAdminControl() {
             const entered = document.getElementById('adminKeyInput').value.trim();
             const errEl = document.getElementById('adminKeyError');
@@ -2766,9 +2330,7 @@
                 const badgeColor = info.type === 'festival_holiday'
                     ? 'bg-sky-100 border-sky-300 text-sky-950'
                     : (info.type === 'sunday_holiday' ? 'bg-amber-100 border-amber-300 text-amber-950' : 'bg-slate-100 border-slate-300 text-slate-800');
-                const typeText = info.type === 'festival_holiday'
-                    ? 'Festival Holiday'
-                    : (info.type === 'sunday_holiday' ? 'Sunday Holiday' : 'Normal Working Day');
+                const typeText = info.type === 'festival_holiday' ? 'Festival Holiday' : (info.type === 'sunday_holiday' ? 'Sunday Holiday' : 'Normal Working Day');
 
                 chip.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold ${badgeColor}`;
                 chip.innerHTML = `
@@ -2782,38 +2344,17 @@
             });
         }
 
-        function setAdminSundayMode(mode) {
-            globalConfig.sundayMode = mode;
-            renderAdminHrPolicyControls();
-        }
-
-        function setAdminLeaveCutMode(mode) {
-            globalConfig.leaveCutMode = mode;
-            renderAdminHrPolicyControls();
-        }
+        function setAdminSundayMode(mode) { globalConfig.sundayMode = mode; renderAdminHrPolicyControls(); }
+        function setAdminLeaveCutMode(mode) { globalConfig.leaveCutMode = mode; renderAdminHrPolicyControls(); }
 
         function addAdminCalendarDay() {
             const d = document.getElementById('adminHolidayDate').value;
             const t = document.getElementById('adminHolidayType').value;
             const rawLabel = document.getElementById('adminHolidayLabel').value.trim();
-
-            if (!d) {
-                showToast('Please select a date first');
-                return;
-            }
-
-            const defaultLabels = {
-                festival_holiday: 'Festival Holiday',
-                sunday_holiday: 'Sunday Holiday',
-                normal_day: 'Working Day'
-            };
-
+            if (!d) { showToast('Please select a date first'); return; }
+            const defaultLabels = { festival_holiday: 'Festival Holiday', sunday_holiday: 'Sunday Holiday', normal_day: 'Working Day' };
             if (!globalConfig.calendarOverrides) globalConfig.calendarOverrides = {};
-            globalConfig.calendarOverrides[d] = {
-                type: t,
-                label: rawLabel || defaultLabels[t] || 'Holiday'
-            };
-
+            globalConfig.calendarOverrides[d] = { type: t, label: rawLabel || defaultLabels[t] || 'Holiday' };
             document.getElementById('adminHolidayDate').value = '';
             document.getElementById('adminHolidayLabel').value = '';
             renderAdminHrPolicyControls();
@@ -2821,34 +2362,18 @@
         }
 
         function removeAdminCalendarDay(dateStr) {
-            if (globalConfig.calendarOverrides) {
-                delete globalConfig.calendarOverrides[dateStr];
-                renderAdminHrPolicyControls();
-            }
+            if (globalConfig.calendarOverrides) { delete globalConfig.calendarOverrides[dateStr]; renderAdminHrPolicyControls(); }
         }
 
         async function saveAdminHrPolicies() {
             saveGlobalConfigLocal();
-            enqueueSyncOp({
-                table: 'app_config',
-                action: 'upsert',
-                recordKey: 'global',
-                payload: buildCloudConfigPayload()
-            });
             renderDashboard();
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Holidays & HR policies saved & synced!');
-            } else {
-                showToast('Holidays & HR policies saved locally — queued for sync');
-            }
+            showToast('Holidays & HR policies saved!');
         }
 
         function renderAdminSalaryEditor() {
             const container = document.getElementById('adminSalaryInputsList');
             container.innerHTML = '';
-
             ['high_skilled', 'skilled', 'semi_skilled', 'unskilled'].forEach(key => {
                 const r = globalConfig.skillRates[key] || DEFAULT_SKILL_RATES[key];
                 const div = document.createElement('div');
@@ -2878,74 +2403,37 @@
             e.preventDefault();
             ['high_skilled', 'skilled', 'semi_skilled', 'unskilled'].forEach(key => {
                 const basic = parseFloat(document.getElementById(`adminBasic_${key}`).value) || 0;
-                globalConfig.skillRates[key] = {
-                    monthlyBasic: basic,
-                    otRate: calcHourlyOtRate(basic)
-                };
+                globalConfig.skillRates[key] = { monthlyBasic: basic, otRate: calcHourlyOtRate(basic) };
             });
-
             saveGlobalConfigLocal();
-            enqueueSyncOp({
-                table: 'app_config',
-                action: 'upsert',
-                recordKey: 'global',
-                payload: buildCloudConfigPayload()
-            });
-
             renderDashboard();
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Global salary rates saved & synced!');
-            } else {
-                showToast('Salary rates saved locally — queued for sync');
-            }
+            showToast('Global salary rates saved!');
         }
 
         async function refreshAdminUsersList() {
             const box = document.getElementById('adminUsersContainer');
-            box.innerHTML = '<div class="p-3 text-center text-slate-400">Loading employees...</div>';
-
-            const merged = {};
-            getSavedProfiles().forEach(p => {
-                merged[p.empId] = { emp_id: p.empId, full_name: p.name, skill_type: p.skillType || 'skilled' };
-            });
-
-            if (navigator.onLine) {
-                try {
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/app_users?select=emp_id,full_name,skill_type&order=emp_id.asc`, {
-                        method: 'GET',
-                        headers: SUPABASE_HEADERS
-                    });
-                    if (res.ok) {
-                        const rows = await res.json();
-                        rows.forEach(r => { merged[r.emp_id] = r; });
-                    }
-                } catch (err) {}
-            }
-
-            const list = Object.values(merged);
+            const list = getSavedProfiles();
             if (list.length === 0) {
                 box.innerHTML = '<div class="p-3 text-center text-slate-400">No registered employees found.</div>';
                 return;
             }
-
             box.innerHTML = '';
             list.forEach(u => {
                 const row = document.createElement('div');
                 row.className = 'p-2.5 flex items-center justify-between gap-2';
                 row.innerHTML = `
                     <div class="min-w-0">
-                        <div class="font-extrabold text-slate-900 truncate">${escapeHTML(u.full_name)}</div>
-                        <div class="text-[10px] font-bold text-slate-500">ID: ${escapeHTML(u.emp_id)}</div>
+                        <div class="font-extrabold text-slate-900 truncate">${escapeHTML(u.name)}</div>
+                        <div class="text-[10px] font-bold text-slate-500">ID: ${escapeHTML(u.empId)}</div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <select id="promoSkill_${u.emp_id}" class="px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-[11px] font-extrabold">
-                            <option value="high_skilled" ${u.skill_type === 'high_skilled' ? 'selected' : ''}>Highly Skilled</option>
-                            <option value="skilled" ${u.skill_type === 'skilled' ? 'selected' : ''}>Skilled</option>
-                            <option value="semi_skilled" ${u.skill_type === 'semi_skilled' ? 'selected' : ''}>Semi-Skilled</option>
-                            <option value="unskilled" ${u.skill_type === 'unskilled' ? 'selected' : ''}>Unskilled</option>
+                        <select id="promoSkill_${u.empId}" class="px-2 py-1.5 rounded-lg bg-slate-100 border border-slate-300 text-[11px] font-extrabold">
+                            <option value="high_skilled" ${u.skillType === 'high_skilled' ? 'selected' : ''}>Highly Skilled</option>
+                            <option value="skilled" ${u.skillType === 'skilled' ? 'selected' : ''}>Skilled</option>
+                            <option value="semi_skilled" ${u.skillType === 'semi_skilled' ? 'selected' : ''}>Semi-Skilled</option>
+                            <option value="unskilled" ${u.skillType === 'unskilled' ? 'selected' : ''}>Unskilled</option>
                         </select>
-                        <button type="button" onclick="promoteEmployeeByAdmin('${escapeHTML(u.emp_id)}', '${escapeHTML(u.full_name)}')"
+                        <button type="button" onclick="promoteEmployeeByAdmin('${escapeHTML(u.empId)}', '${escapeHTML(u.name)}')"
                             class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold transition btn-tap">
                             Update
                         </button>
@@ -2959,7 +2447,6 @@
             const sel = document.getElementById(`promoSkill_${empId}`);
             if (!sel) return;
             const newSkill = sel.value;
-
             try {
                 const raw = localStorage.getItem(PREFIX_USER_PARTITION + empId);
                 if (raw) {
@@ -2968,7 +2455,6 @@
                     localStorage.setItem(PREFIX_USER_PARTITION + empId, JSON.stringify(parsed));
                 }
             } catch (e) {}
-
             if (currentUser && currentUser.empId === empId) {
                 currentUser.skillType = newSkill;
                 userPartition.skillType = newSkill;
@@ -2976,54 +2462,20 @@
                 saveSavedProfile(currentUser);
                 renderDashboard();
             }
-
-            enqueueSyncOp({
-                table: 'app_users',
-                action: 'upsert',
-                recordKey: empId,
-                payload: {
-                    emp_id: empId,
-                    full_name: fullName,
-                    skill_type: newSkill,
-                    skill_rates: buildCloudConfigPayload().skill_rates
-                }
-            });
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast(`${fullName} promoted to ${SKILL_LABELS[newSkill]}!`);
-            } else {
-                showToast(`Promotion queued offline for ${fullName}`);
-            }
+            showToast(`${fullName} updated to ${SKILL_LABELS[newSkill]}!`);
         }
 
         async function changeAdminSecurityKey() {
             const newKey = document.getElementById('newAdminKeyInput').value.trim();
-            if (newKey.length < 4) {
-                showToast('Enter at least 4 characters');
-                return;
-            }
+            if (newKey.length < 4) { showToast('Enter at least 4 characters'); return; }
             globalConfig.adminKey = newKey;
             saveGlobalConfigLocal();
             document.getElementById('newAdminKeyInput').value = '';
-
-            enqueueSyncOp({
-                table: 'app_config',
-                action: 'upsert',
-                recordKey: 'global',
-                payload: buildCloudConfigPayload()
-            });
-
-            if (navigator.onLine) {
-                await runFullSync(true);
-                showToast('Admin PIN updated & synced!');
-            } else {
-                showToast('Admin PIN saved locally');
-            }
+            showToast('Admin PIN updated!');
         }
 
         // =========================================================================
-        // 11. CSV EXPORT, JSON BACKUP/RESTORE & WHATSAPP COPY
+        // 12. CSV EXPORT, JSON BACKUP/RESTORE & WHATSAPP COPY
         // =========================================================================
         function getActiveMonthRows() {
             const prefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
@@ -3032,12 +2484,9 @@
 
         function exportMonthCSV() {
             const rows = getActiveMonthRows().filter(r => !r.isAutoCalendarBlank);
-            if (rows.length === 0) {
-                showToast('No entries in this month to export');
-                return;
-            }
+            if (rows.length === 0) { showToast('No entries in this month to export'); return; }
             const rates = getCurrentRates();
-            const skillName = SKILL_LABELS[currentUser.skillType] || 'Skilled';
+            const skillName = SKILL_LABELS[currentUser.skillType] || 'Semi-Skilled';
             const summary = calculateMonthlyPayrollSummary(rows, rates.monthlyBasic, rates.otRate);
 
             const lines = [
@@ -3054,20 +2503,16 @@
                 const isLeave = (r.shift || '').toLowerCase() === 'leave' || (r.shift || '').toLowerCase() === 'off';
                 const ot = isLeave ? 0 : (parseFloat(r.ot) || 0);
                 const alloc = isLeave ? summary.leaveAllocationsById[r.id] : null;
-                const amt = isLeave
-                    ? (policy.isPaidHolidayOff ? 0 : (alloc ? alloc.csvAmount : 0))
-                    : Math.round((ot * rates.otRate + Number.EPSILON) * 100) / 100;
+                const amt = isLeave ? (policy.isPaidHolidayOff ? 0 : (alloc ? alloc.csvAmount : 0)) : Math.round((ot * rates.otRate + Number.EPSILON) * 100) / 100;
                 lines.push([
-                    formatShortDate(r.date),
-                    r.shift,
+                    formatShortDate(r.date), r.shift,
                     isLeave ? (policy.isPaidHolidayOff ? policy.badgeLabel : (alloc ? alloc.otColText : 'LEAVE')) : formatHoursHm(ot),
-                    r.day || getWeekdayFromISO(r.date),
-                    amt
+                    r.day || getWeekdayFromISO(r.date), amt
                 ]);
             });
 
+            lines.push(['PRESENT DAYS BASIC', '', `${summary.payableBasicDays}/26 days`, '', summary.earnedBasicSalary]);
             lines.push(['NET PAYABLE OT', '', `${formatHoursHm(summary.netOtHours)} (${summary.netOtHours.toFixed(1)}h)`, `CompOff: ${summary.compOffDays}`, summary.netOtPay]);
-            lines.push(['LEAVE DEDUCTION', '', `${summary.validLeaveDays} Leaves`, '', -summary.leaveDeductionAmount]);
             lines.push(['NET ESTIMATED SALARY', '', '', '', summary.netEstimatedSalary]);
 
             const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -3084,12 +2529,7 @@
 
         function downloadJsonBackup() {
             if (!currentUser) return;
-            const payload = {
-                app: 'ShiftOTTracker',
-                exportedAt: new Date().toISOString(),
-                user: currentUser,
-                data: userPartition
-            };
+            const payload = { app: 'ShiftOTTracker', exportedAt: new Date().toISOString(), user: currentUser, data: userPartition };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
@@ -3114,26 +2554,7 @@
                 }
                 userPartition.entries = parsed.data.entries;
                 saveUserPartitionLocal();
-                userPartition.entries.forEach(entry => {
-                    enqueueSyncOp({
-                        table: 'attendance_logs',
-                        action: 'upsert',
-                        recordKey: entry.id,
-                        payload: {
-                            id: entry.id,
-                            emp_id: currentUser.empId,
-                            entry_date: entry.date,
-                            day_name: entry.day || getWeekdayFromISO(entry.date),
-                            shift: entry.shift,
-                            in_time: entry.inTime || '',
-                            out_time: entry.outTime || '',
-                            ot_hours: parseFloat(entry.ot) || 0,
-                            amount: parseFloat(entry.amount) || 0
-                        }
-                    });
-                });
                 renderDashboard();
-                await runFullSync(true);
                 showToast(`Restored ${userPartition.entries.length} entries!`);
             } catch (err) {
                 showToast('Failed to restore JSON backup');
@@ -3144,12 +2565,9 @@
 
         function copyMonthSummary() {
             const rows = getActiveMonthRows().filter(r => !r.isAutoCalendarBlank);
-            if (rows.length === 0) {
-                showToast('No entries to copy for this month');
-                return;
-            }
+            if (rows.length === 0) { showToast('No entries to copy for this month'); return; }
             const rates = getCurrentRates();
-            const skillName = SKILL_LABELS[currentUser.skillType] || 'Skilled';
+            const skillName = SKILL_LABELS[currentUser.skillType] || 'Semi-Skilled';
             const summary = calculateMonthlyPayrollSummary(rows, rates.monthlyBasic, rates.otRate);
 
             const out = [
@@ -3168,17 +2586,14 @@
                 const isLeave = (r.shift || '').toLowerCase() === 'leave' || (r.shift || '').toLowerCase() === 'off';
                 const ot = isLeave ? 0 : (parseFloat(r.ot) || 0);
                 const alloc = isLeave ? summary.leaveAllocationsById[r.id] : null;
-                const amt = isLeave
-                    ? (policy.isPaidHolidayOff ? 'Paid Off' : (alloc ? alloc.amtColText : 'Covered'))
-                    : formatInr(ot * rates.otRate);
+                const amt = isLeave ? (policy.isPaidHolidayOff ? 'Paid Off' : (alloc ? alloc.amtColText : 'Covered')) : formatInr(ot * rates.otRate);
                 out.push(`${formatShortDate(r.date)} | ${r.shift} | ${isLeave ? (policy.isPaidHolidayOff ? 'OFF' : (alloc ? alloc.otColText : 'LEAVE')) : formatHoursHm(ot)} | ${r.day || getWeekdayFromISO(r.date)} | ${amt}`);
             });
 
             out.push(`----------------------------------`);
-            out.push(`Net Payable OT: ${formatHoursHm(summary.netOtHours)} (${summary.netOtHours.toFixed(1)} hrs)`);
-            out.push(`OT Pay: ${formatInr(summary.netOtPay)}`);
+            out.push(`Present Days Basic: ${summary.payableBasicDays}/26d = ${formatInr(summary.earnedBasicSalary)}`);
+            out.push(`Net Payable OT: ${formatHoursHm(summary.netOtHours)} (${formatInr(summary.netOtPay)})`);
             if (summary.compOffDays > 0) out.push(`Sunday Comp-Off Applied: ${summary.compOffDays} day(s)`);
-            if (summary.leaveDeductionAmount > 0) out.push(`Leave Deduction: -${formatInr(summary.leaveDeductionAmount)}`);
             out.push(`Net Estimated Salary: ${formatInr(summary.netEstimatedSalary)}`);
 
             const ta = document.createElement('textarea');
@@ -3197,20 +2612,13 @@
         }
 
         // =========================================================================
-        // 12. INSTALL GUIDE MODAL & TOAST HELPERS
+        // 13. INSTALL GUIDE MODAL & TOAST HELPERS
         // =========================================================================
-        function openInstallModal() {
-            document.getElementById('installModal').classList.remove('hidden');
-        }
-
-        function closeInstallModal() {
-            document.getElementById('installModal').classList.add('hidden');
-        }
+        function openInstallModal() { document.getElementById('installModal').classList.remove('hidden'); }
+        function closeInstallModal() { document.getElementById('installModal').classList.add('hidden'); }
 
         function escapeHTML(str) {
-            return String(str).replace(/[&<>"']/g, m => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-            })[m]);
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
         }
 
         function showToast(msg) {
