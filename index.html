@@ -234,7 +234,7 @@
                         December 2026
                     </span>
                     <span id="calendarHorizonBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-700 text-emerald-300 border border-slate-600">
-                        2-Yr Auto Calendar
+                        2-Yr Calendar
                     </span>
                 </div>
                 <button type="button" onclick="changeMonth(1)" class="px-3 py-1 rounded-lg hover:bg-slate-700 text-white font-extrabold text-sm btn-tap" aria-label="Next Month">
@@ -243,7 +243,7 @@
             </div>
         </header>
 
-        <!-- Monthly Summary Cards (2x2 Grid) -->
+        <!-- Monthly Summary Cards (2x3 Grid) -->
         <section class="px-3 pt-3 pb-2.5 bg-slate-50 border-b border-slate-200 space-y-2">
             <div class="grid grid-cols-2 gap-2">
                 <!-- Card 1: Monthly Basic & Daily Rate -->
@@ -267,11 +267,25 @@
                     <div id="cardLeaveSub" class="text-[10px] font-semibold text-slate-500">0 Leave • 0/0 Sun Comp-Off</div>
                 </div>
 
-                <!-- Card 4: Net Estimated Salary (Present Days Basic up to 26 + Net OT) -->
+                <!-- Card 4: Gross Salary (Earned Basic + Net OT) -->
+                <div class="bg-sky-50 p-2.5 rounded-xl border border-sky-200 shadow-xs">
+                    <div class="text-[10px] font-extrabold text-sky-800 uppercase tracking-wider">Gross Salary</div>
+                    <div id="cardGrossSalary" class="mt-1 text-base font-extrabold text-sky-700">₹0</div>
+                    <div id="cardGrossSub" class="text-[10px] font-semibold text-sky-800/80">0/26d Basic + Net OT</div>
+                </div>
+
+                <!-- Card 5: PF & ESI Deductions -->
+                <div class="bg-rose-50 p-2.5 rounded-xl border border-rose-200 shadow-xs">
+                    <div class="text-[10px] font-extrabold text-rose-800 uppercase tracking-wider">PF & ESI Deductions</div>
+                    <div id="cardStatutoryTotal" class="mt-1 text-base font-extrabold text-rose-600">-₹0</div>
+                    <div id="cardStatutorySub" class="text-[10px] font-semibold text-rose-800/80">PF: -₹0 • ESI: -₹0</div>
+                </div>
+
+                <!-- Card 6: Net Estimated Salary (Take-Home) -->
                 <div class="bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 shadow-xs">
                     <div class="text-[10px] font-extrabold text-emerald-800 uppercase tracking-wider">Net Estimated Salary</div>
                     <div id="cardEstimatedPay" class="mt-1 text-base font-extrabold text-emerald-700">₹0</div>
-                    <div id="cardPolicySub" class="text-[10px] font-semibold text-emerald-700/80">0/26d (₹0) + ₹0 OT</div>
+                    <div id="cardPolicySub" class="text-[10px] font-semibold text-emerald-700/80">Gross - PF & ESI (Take-Home)</div>
                 </div>
             </div>
 
@@ -994,14 +1008,6 @@
             };
         }
 
-        /**
-         * EXACT MONTHLY PAYROLL & 26-DAY PRESENT-DAYS BASIC SALARY ENGINE:
-         * - oneDayBasic = monthlyBasic / 26
-         * - presentDaysCount = all non-leave attended days (including worked Sundays/holidays)
-         * - payableBasicDays = Math.min(presentDaysCount, 26)
-         * - earnedBasicSalary = payableBasicDays * oneDayBasic
-         * - netEstimatedSalary = earnedBasicSalary + netOtPay
-         */
         function calculateMonthlyPayrollSummary(rows, monthlyBasic, otRate) {
             const oneDayBasic = monthlyBasic / 26;
             const sundayMode = globalConfig.sundayMode || 'full_ot';
@@ -1049,7 +1055,6 @@
 
             const workedSundayDaysCount = uniqueWorkedSundayDates.size;
 
-            // Present-days basic salary strictly capped at 26 days
             const payableBasicDays = Math.min(presentDaysCount, 26);
             const earnedBasicSalary = Math.round((payableBasicDays * oneDayBasic + Number.EPSILON) * 100) / 100;
 
@@ -1136,13 +1141,28 @@
             }
 
             const netOtPay = Math.round((netOtHours * otRate + Number.EPSILON) * 100) / 100;
-            const netEstimatedSalary = Math.round((earnedBasicSalary + netOtPay + Number.EPSILON) * 100) / 100;
+            const grossEarnedSalary = Math.round((earnedBasicSalary + netOtPay + Number.EPSILON) * 100) / 100;
+
+            const pfWageBase = Math.min(earnedBasicSalary, 25000);
+            const pfDeduction = Math.round(pfWageBase * 0.12);
+
+            const esiWageBase = grossEarnedSalary;
+            const esiDeduction = (monthlyBasic <= 21000 && esiWageBase > 0) ? Math.ceil(esiWageBase * 0.0075) : 0;
+
+            const totalStatutoryDeductions = pfDeduction + esiDeduction;
+            const netEstimatedSalary = Math.round((grossEarnedSalary - totalStatutoryDeductions + Number.EPSILON) * 100) / 100;
 
             return {
                 oneDayBasic,
                 presentDaysCount,
                 payableBasicDays,
                 earnedBasicSalary,
+                grossEarnedSalary,
+                pfWageBase,
+                pfDeduction,
+                esiWageBase,
+                esiDeduction,
+                totalStatutoryDeductions,
                 grossOtHours,
                 validLeaveDays,
                 optionalOffDaysCount,
@@ -2033,7 +2053,7 @@
                 });
             }
 
-            // Update 2x2 Summary Cards
+            // Update 2x3 Summary Cards
             document.getElementById('cardMonthlyBasic').textContent = formatInr(monthlyBasic);
             document.getElementById('cardDailyWageSub').textContent = `1 Day = ${formatInr(summary.oneDayBasic)} (÷26)`;
 
@@ -2060,9 +2080,17 @@
             document.getElementById('cardLeaveSub').textContent =
                 `${summary.validLeaveDays} Leave • ${summary.compOffDays}/${summary.workedSundayDaysCount} Sun Comp-Off`;
 
+            document.getElementById('cardGrossSalary').textContent = formatInr(summary.grossEarnedSalary);
+            document.getElementById('cardGrossSub').textContent =
+                `${summary.payableBasicDays}/26d Basic + Net OT`;
+
+            document.getElementById('cardStatutoryTotal').textContent =
+                summary.totalStatutoryDeductions > 0 ? `-${formatInr(summary.totalStatutoryDeductions)}` : '₹0';
+            document.getElementById('cardStatutorySub').textContent =
+                `PF: -${formatInr(summary.pfDeduction)} • ESI: -${formatInr(summary.esiDeduction)}`;
+
             document.getElementById('cardEstimatedPay').textContent = formatInr(summary.netEstimatedSalary);
-            document.getElementById('cardPolicySub').textContent =
-                `${summary.payableBasicDays}/26d (${formatInr(summary.earnedBasicSalary)}) + ${formatInr(summary.netOtPay)} OT`;
+            document.getElementById('cardPolicySub').textContent = 'Gross - PF & ESI (Take-Home)';
 
             document.getElementById('footDays').textContent = `${workingDaysCount}d / ${summary.validLeaveDays}L`;
             document.getElementById('footOt').textContent = formatHoursHm(summary.netOtHours);
@@ -3057,7 +3085,9 @@
             lines.push(['PRESENT DAYS BASIC', '', `${summary.payableBasicDays}/26 days`, '', summary.earnedBasicSalary]);
             lines.push(['NET PAYABLE OT', '', `${formatHoursHm(summary.netOtHours)} (${summary.netOtHours.toFixed(1)}h)`, `CompOff: ${summary.compOffDays}`, summary.netOtPay]);
             lines.push(['LEAVE DEDUCTION', '', `${summary.validLeaveDays} Leaves`, '', -summary.leaveDeductionAmount]);
-            lines.push(['NET ESTIMATED SALARY', '', '', '', summary.netEstimatedSalary]);
+            lines.push(['PF DEDUCTION (12% Basic)', '', 'OT Excluded', `Base: ${summary.pfWageBase}`, -summary.pfDeduction]);
+            lines.push(['ESI DEDUCTION (0.75% Total)', '', `Base: ${summary.esiWageBase}`, monthlyBasicNote(rates.monthlyBasic), -summary.esiDeduction]);
+            lines.push(['NET ESTIMATED SALARY (Take-Home)', '', '', '', summary.netEstimatedSalary]);
 
             const blob = new Blob([lines.map(l => l.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
             const url = URL.createObjectURL(blob);
@@ -3169,7 +3199,9 @@
             out.push(`OT Pay: ${formatInr(summary.netOtPay)}`);
             if (summary.compOffDays > 0) out.push(`Sunday Comp-Off Applied: ${summary.compOffDays} day(s)`);
             if (summary.leaveDeductionAmount > 0) out.push(`Leave Deduction: -${formatInr(summary.leaveDeductionAmount)}`);
-            out.push(`Net Estimated Salary: ${formatInr(summary.netEstimatedSalary)}`);
+            out.push(`PF Deduction (12% Basic, OT Excluded): -${formatInr(summary.pfDeduction)}`);
+            out.push(`ESI Deduction (0.75% Total, Basic+OT): -${formatInr(summary.esiDeduction)}`);
+            out.push(`Net Estimated Salary (Take-Home): ${formatInr(summary.netEstimatedSalary)}`);
 
             const ta = document.createElement('textarea');
             ta.value = out.join('\n');
@@ -3201,6 +3233,10 @@
             return String(str).replace(/[&<>"']/g, m => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             })[m]);
+        }
+
+        function monthlyBasicNote(basic) {
+            return basic <= 21000 ? 'Eligible (<=21000)' : 'Not Eligible (>21000)';
         }
 
         function showToast(msg) {
